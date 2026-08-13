@@ -1,0 +1,9 @@
+# 个人 / 缓存 / 环境
+.workbuddy/
+node_modules/
+.DS_Store
+*.log
+
+# 本地临时校验脚本（不入库）
+/tmp/
+verify_*.js

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>三符契 · 身份卡库预览</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&family=Noto+Sans+SC:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0908; --ink:#d8cdba; --dim:#8a8170;
+    --cinnabar:#b5402f; --amber:#c8884a;
+    --paper:#e7d9b4; --parch:#d9c9a3;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    background:radial-gradient(ellipse at 50% 30%, #15110d 0%, #0a0908 60%, #050403 100%);
+    color:var(--ink);
+    font-family:'Noto Serif SC',serif;
+    letter-spacing:1px;
+    padding:46px 28px 80px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+  header.title{ text-align:center; margin-bottom:8px; }
+  header.title h1{
+    font-size:30px; font-weight:900; letter-spacing:8px;
+    color:var(--paper);
+  }
+  header.title h1 span{ color:var(--cinnabar); }
+  header.title p{ color:var(--dim); font-size:13px; margin-top:10px; letter-spacing:3px; }
+  .note{
+    text-align:center; color:var(--dim); font-size:12px;
+    border:1px dashed rgba(138,129,112,0.4); border-radius:6px;
+    padding:10px 14px; margin:16px auto 22px; max-width:760px; line-height:1.7;
+  }
+  .note b{ color:var(--amber); font-weight:600; }
+
+  /* 试算面板 */
+  .tester{
+    background:linear-gradient(160deg,#16110c,#0d0a07);
+    border:1px solid rgba(181,64,47,0.4);
+    border-radius:10px;
+    padding:20px 22px; margin:0 auto 30px; max-width:760px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.5);
+  }
+  .tester h2{ font-size:16px; color:var(--paper); letter-spacing:4px; margin-bottom:14px; font-weight:600; }
+  .tester .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .tester input[type=text]{
+    flex:1; min-width:240px;
+    background:#0a0806; border:1px solid rgba(138,129,112,0.4);
+    color:var(--paper); font-family:'Noto Serif SC',serif; font-size:15px;
+    padding:10px 12px; border-radius:6px; letter-spacing:1px;
+  }
+  .tester input[type=text]:focus{ outline:none; border-color:var(--cinnabar); }
+  .burn-pick{ display:flex; gap:6px; }
+  .burn-pick label{
+    border:1px solid rgba(138,129,112,0.4); border-radius:6px;
+    padding:8px 12px; font-size:13px; color:var(--dim); cursor:pointer;
+    transition:.2s; user-select:none;
+  }
+  .burn-pick input{ display:none; }
+  .burn-pick input:checked + label{
+    border-color:var(--amber); color:var(--amber);
+    background:rgba(200,136,74,0.12);
+  }
+  .tester button{
+    background:var(--cinnabar); color:#fff; border:none; cursor:pointer;
+    font-family:'Noto Serif SC',serif; font-size:14px; letter-spacing:3px;
+    padding:10px 22px; border-radius:6px; transition:.2s;
+  }
+  .tester button:hover{ filter:brightness(1.12); }
+
+  .result-card{ margin-top:20px; display:none; }
+  .result-card.show{ display:block; }
+  .result-meta{ color:var(--dim); font-size:13px; margin-bottom:12px; text-align:center; letter-spacing:2px; }
+
+  /* 过滤器 */
+  .filters{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:26px; }
+  .filters button{
+    background:transparent; border:1px solid rgba(138,129,112,0.4);
+    color:var(--dim); font-family:'Noto Serif SC',serif; font-size:13px;
+    padding:7px 16px; border-radius:20px; cursor:pointer; letter-spacing:2px; transition:.2s;
+  }
+  .filters button:hover{ color:var(--paper); border-color:rgba(200,136,74,0.6); }
+  .filters button.active{ background:rgba(181,64,47,0.18); color:var(--paper); border-color:var(--cinnabar); }
+  .count{ text-align:center; color:var(--dim); font-size:12px; margin-bottom:18px; letter-spacing:2px; }
+
+  /* 卡片网格 */
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(232px,1fr)); gap:18px; }
+  .idcard{
+    position:relative;
+    background:linear-gradient(165deg,#1c160f 0%, #14100b 60%, #0e0b07 100%);
+    border:1px solid rgba(181,64,47,0.45);
+    border-radius:9px; padding:16px 16px 14px;
+    box-shadow:inset 0 0 18px rgba(80,55,20,0.25), 0 6px 18px rgba(0,0,0,0.5);
+    overflow:hidden;
+  }
+  .idcard::before{
+    content:""; position:absolute; inset:5px; border:1px solid rgba(181,64,47,0.22);
+    border-radius:6px; pointer-events:none;
+  }
+  .idcard .top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+  .idcard .idno{ font-size:12px; color:var(--dim); letter-spacing:2px; }
+  .idcard .seal{
+    width:40px; height:40px; border-radius:50%;
+    border:1.5px solid var(--cinnabar); color:var(--cinnabar);
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; font-weight:900; flex-shrink:0;
+    background:rgba(181,64,47,0.07);
+  }
+  .idcard .arche{ font-size:22px; font-weight:900; color:var(--paper); letter-spacing:3px; margin-bottom:2px; }
+  .idcard .domain{ font-size:12px; color:var(--amber); letter-spacing:3px; margin-bottom:12px; }
+  .idcard .fields{
+    display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; margin-bottom:10px;
+  }
+  .idcard .field{ font-size:12px; }
+  .idcard .field .k{ color:var(--dim); font-size:11px; letter-spacing:1px; }
+  .idcard .field .v{ color:var(--ink); font-size:14px; }
+  .idcard .sha{ margin:4px 0 10px; }
+  .idcard .sha .k{ color:var(--dim); font-size:11px; letter-spacing:1px; }
+  .idcard .sha .pips{ color:var(--cinnabar); letter-spacing:2px; font-size:13px; }
+  .idcard .sha .pips .o{ color:rgba(138,129,112,0.35); }
+  .idcard .origin{ font-size:11.5px; color:#b9ac93; line-height:1.6; font-style:italic; border-top:1px solid rgba(138,129,112,0.2); padding-top:8px; margin-bottom:6px; }
+  .idcard .manifest{ font-size:11.5px; color:var(--cinnabar); line-height:1.6; }
+  .idcard .cost-sub{ font-size:10.5px; color:#e7b3a6; line-height:1.5; margin-top:4px; font-style:italic; padding-top:4px; border-top:1px dashed rgba(181,64,47,0.4); }
+  .idcard .back{ margin-top:12px; border-top:2px solid rgba(181,64,47,0.5); padding-top:10px; background:rgba(20,14,10,0.55); border-radius:6px; }
+  .idcard .back-h{ font-size:11px; color:var(--amber); letter-spacing:3px; margin-bottom:8px; }
+  .idcard .story{ font-size:12px; color:var(--ink); line-height:1.8; text-align:justify; }
+  .idcard .story .stage{ position:relative; padding:0 0 11px 58px; border-left:2px solid rgba(181,64,47,0.28); margin-left:4px; }
+  .idcard .story .stage:last-child{ padding-bottom:0; border-left-color:transparent; }
+  .idcard .story .stage-l{ position:absolute; left:10px; top:0; font-weight:700; color:var(--cinnabar); font-size:11px; letter-spacing:1px; }
+  .idcard .story .stage-t{ display:block; }
+  .idcard .chain{ margin-top:8px; font-size:10.5px; color:var(--dim); letter-spacing:1px; border-top:1px dashed rgba(138,129,112,0.3); padding-top:6px; }
+  .idcard.lit{ border-color:rgba(200,136,74,0.7); box-shadow:inset 0 0 22px rgba(120,70,25,0.35), 0 0 22px rgba(200,136,74,0.25); }
+  .idcard .vtag{
+    position:absolute; top:10px; right:54px;
+    font-size:11px; color:var(--amber); border:1px solid var(--amber);
+    border-radius:4px; padding:1px 7px; letter-spacing:1px;
+  }
+  .idcard .vnote{ font-size:11px; color:var(--dim); line-height:1.55; margin-top:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="title">
+    <h1>三符契 · <span>身份卡库</span></h1>
+    <p>后台维度系统 · 共 200 张 · 用户不可见 · 此页仅作预览</p>
+  </header>
+
+  <div class="note">
+    每张卡由 <b>12 个执念域 × 每域约 17 张</b> 确定性生成，编号 <b>0000001–0000200</b>。
+    系统从愿望文本解析出 <b>执念域 / 愿涉 / 情性 / 愿行</b> 四个语义维度，再在卡库匹配维度最接近的一张，
+    因此落卡与愿望高度相关（每张卡的「域·愿涉·情性·愿行」组合在库内唯一，无重复）。
+    字段含：<b>命格（按域专属）/ 愿涉 / 情性 / 愿行 / 愿时 / 愿度 / 契性 / 价码 / 扭曲（恶魔契约式兑现方向）/ 煞气 / 缘起 / 显化</b>。
+    每张卡还有一条 <b>背面故事线</b>（第二人称，含「被上一环许愿所伤→许愿→约一昼夜内以最糟方式兑现→殃及下一环」四段），
+    200 张经确定性洗牌连成一条 <b>首尾相接的因果环</b>——此人的兑现正是另一人坠局之因。故事仅在后台保存，游戏内不显示。
+    <b>z / a / b / c</b> 仅为点燃符数 <b>0 / 1 / 2 / 3</b> 的代称，不改变卡本身身份。
+  </div>
+
+  <!-- 试算面板 -->
+  <div class="tester">
+    <h2>愿 望 试 算</h2>
+    <div class="row">
+      <input type="text" id="wishInput" placeholder="输入你的心愿，例如：我想和前任复合" />
+      <div class="burn-pick">
+        <input type="radio" name="burn" id="b0" value="0" checked><label for="b0">0 张·z</label>
+        <input type="radio" name="burn" id="b1" value="1"><label for="b1">1 张·a</label>
+        <input type="radio" name="burn" id="b2" value="2"><label for="b2">2 张·b</label>
+        <input type="radio" name="burn" id="b3" value="3"><label for="b3">3 张·c</label>
+      </div>
+      <button id="testBtn">抽 卡</button>
+    </div>
+    <div class="result-card" id="resultCard"></div>
+  </div>
+
+  <!-- 过滤 -->
+  <div class="filters" id="filters"></div>
+  <div class="count" id="count"></div>
+
+  <!-- 卡片网格 -->
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+// ===================== 与 one-wish-willow.html 完全一致的卡库逻辑 =====================
+const CARD_DOMAINS = [
+  { key:'情', name:'情劫', words:['爱','恋','喜欢','在一起','复合','前任','结婚','伴侣','桃花','缘','爱意','心动','嫁','娶','表白','暗恋','热恋','挽回','白月光','脱单'] },
+  { key:'财', name:'财渴', words:['钱','富','赚','财','穷','彩票','发财','黄金','投资','债','金','薪资','工资','买房','存款','暴富','副业','分红','借款','还清','脱贫'] },
+  { key:'权', name:'权欲', words:['权力','地位','老板','领导','掌权','统治','名望','成功','上位','官','称王','掌控','升职','当官','话语权','影响力'] },
+  { key:'寿', name:'寿考', words:['健康','病','活','长寿','治愈','不死','身体','命','癌','病愈','安康','痊愈','祛病','延年','体检','康健'] },
+  { key:'名', name:'浮名', words:['出名','红','知名','粉丝','流量','荣耀','声望','名气','网红','走红','热搜','爆火','口碑','成名','出圈'] },
+  { key:'智', name:'慧业', words:['聪明','学','懂','记忆','才华','能力','天赋','智慧','考试','成绩','知识','开窍','上岸','考研','考公','开窍','灵感'] },
+  { key:'仇', name:'宿怨', words:['报复','仇','恨','敌','复仇','惩罚','讨回','欺负','算账','雪恨','出气','教训','弄死','毁掉','以牙还牙'] },
+  { key:'安', name:'安息', words:['平安','安稳','安全','无忧','平静','安宁','息事','顺遂','无灾','避险','太平'] },
+  { key:'由', name:'逍遥', words:['自由','逃离','离开','远走','无拘','挣脱','放飞','自在','解脱','辞职','躺平','流浪','不卷'] },
+  { key:'缘', name:'羁绊', words:['家人','父母','孩子','家','团聚','重逢','思念','故乡','亲人','儿','娘','爹','兄弟','闺蜜','好友','回家'] },
+  { key:'容', name:'容华', words:['美','漂亮','颜值','变美','瘦','身材','容貌','年轻','冻龄','整形','皮囊','好看','逆袭'] },
+  { key:'嗣', name:'子嗣', words:['孩子','宝宝','生娃','怀孕','后代','传承','香火','抱孙','育儿','当妈','当爸'] }
+];
+const TARGETS = [
+  { key:'己', name:'为己', words:['我','自己','本人','自身','我自己','属于我','我要','我想'] },
+  { key:'人', name:'为人', words:['他','她','别人','某人','那个人','ta','对方','她能','他能'] },
+  { key:'缘', name:'为缘', words:['我们','两人','彼此','伴侣','夫妻','和你','和他','和她','能在一起'] },
+  { key:'亲', name:'为亲', words:['家人','父母','孩子','爹','娘','兄弟','亲人','全家','一家'] },
+  { key:'众', name:'为众', words:['大家','世界','所有人','天下','世人','众生','社会','国家','人间'] }
+];
+const SENTIMENTS = [
+  { key:'渴', name:'渴求', words:['想','要','希望','渴望','求','盼','期待','想要','愿','渴望'] },
+  { key:'惧', name:'忧惧', words:['怕','担心','恐惧','害怕','别','不要','忧','焦虑','不敢'] },
+  { key:'怨', name:'怨怼', words:['恨','怨','气','烦','厌恶','憋屈','不甘','凭什么','讨厌'] },
+  { key:'恋', name:'眷恋', words:['念','舍不得','留恋','怀念','放不下','牵挂','思念','还在乎'] },
+  { key:'释', name:'释然', words:['放下','解脱','释然','平静','安心','歇','不再','结束'] }
+];
+const ACTIONS = [
+  { key:'取', name:'求取', words:['得到','拥有','获得','成为','赢','赚','中','拿下','实现','得到'] },
+  { key:'避', name:'规避', words:['避免','远离','躲','逃','避开','别','不','躲开','远离'] },
+  { key:'变', name:'变革', words:['改变','变','转','换','重来','革新','扭转','改写','弥补'] },
+  { key:'报', name:'报复', words:['报复','复仇','惩罚','讨','雪','教训','出气','弄死','毁'] },
+  { key:'守', name:'守持', words:['守住','保','留','护','平安','安稳','留住','保住'] }
+];
+// —— 愿时（愿望所处的时间向度）——
+const TENSES = [
+  { key:'昔', name:'往昔', words:['当初','曾经','过去','当年','要是','后悔','本该','早知道','从前','旧日','原本'] },
+  { key:'今', name:'当下', words:['现在','目前','眼前','此刻','当下','已经','正','现阶段','如今','眼下'] },
+  { key:'来', name:'来日', words:['以后','未来','将来','某天','终有','有朝','往后','有一天','日后','往后余生'] }
+];
+// —— 愿度（执念烈度）——
+const INTENSITIES = [
+  { key:'微', name:'微念', words:['有点','稍微','一点点','些许','略','或许','试着','随便','随缘','可有可无'] },
+  { key:'炽', name:'炽念', words:['很','非常','特别','一定','必须','拼命','万分','格外','极','死都要'] },
+  { key:'焚', name:'焚念', words:['不惜','豁出去','哪怕','无论如何','倾尽','以命','拼了','在所不惜','哪怕是命'] }
+];
+const TWISTS = ['得而失其','形是神非','时迁质变','代价旁落','镜花水月','物极必反','名实相悖','缘尽于此','求仁得怨','盛极而衰'];
+const ARCHETYPES = {
+  '情':['痴情客','断肠人','负心者','望夫石','相思奴'],
+  '财':['逐利贾','守财虏','赌徒','负翁','点金手'],
+  '权':['弄权者','僭越者','阶下囚','称孤者','幕后人'],
+  '寿':['惜命翁','求仙客','病榻鬼','避寿人','续命师'],
+  '名':['逐名伶','哗众者','过眼烟','捧杀骨','虚名囚'],
+  '智':['问道士','开窍僧','钝根人','窃火者','迷魂客'],
+  '仇':['复仇刃','衔冤者','索命使','以眼还眼者','结仇骨'],
+  '安':['避世隐','息事翁','太平犬','无争者','阖眼人'],
+  '由':['无拘游','脱笼鸟','浪迹客','不系舟','卸甲人'],
+  '缘':['系铃人','守夜吏','望乡客','断线鸢','归巢燕'],
+  '容':['揽镜人','皮囊客','衰色鬼','照影妖','驻颜奴'],
+  '嗣':['承重者','盼儿翁','无后鬼','弄璋客','牵藤人']
+};
+const CONTRACTS  = ['等价','掠夺','置换','质押','献祭','寄生','抵换','赊欠'];
+const PRICES     = ['记忆','时日','至亲','技艺','容颜','气运','声望','血肉','姓名','旧梦','安康','所爱'];
+// 价码 → 实际付出的那笔账（与主程序 PRICE_COST 一致，用于核对"代价"是否对齐）
+const PRICE_COST = {
+  '记忆': '你如愿了，却有一段再也想不起来的记忆被悄悄取走，脑海里只剩一片空白',
+  '时日': '愿望兑现，你账户里的时间却被悄悄划走一截，再没有真正属于自己的那天',
+  '至亲': '你得到了所求，却有一位至亲从此与你隔着一层看不见的墙，话到嘴边又咽了回去',
+  '技艺': '你如愿了，可你赖以为生的那门本事，在某个寻常日子里忽然一文不值',
+  '容颜': '愿望落定，镜中人的发际线和眼袋替你付了这笔账，滤镜也救不回来',
+  '气运': '所求皆至，你袋里原本的好运却空了一格，红灯永远比你先到',
+  '声望': '你站到了聚光灯下，却有一段本属于你的清白被悄然抹去',
+  '血肉': '愿望以你的身体为凭兑现，你身上某处从此再不相同，体检单上多了一行',
+  '姓名': '事成了，旁人却渐渐记不清你的名字，工牌换了个新人',
+  '旧梦': '你得了新的，却永远失去了那个曾让你整夜难眠的梦',
+  '安康': '所求落地，你一身安康却被抽走了一寸，药盒成了随身物',
+  '所爱': '你拥有了渴望的，却弄丢了那个本该陪你到最后的人'
+};
+// ===================== 人物卡 · 背面故事线（与主程序一致；此处以"背面"呈现） =====================
+const WISH = {
+  '情':'愿那个你夜夜合不上眼的人，终于也把你放进心里',
+  '财':'愿钱自己长腿走进门来，你再不必为下个月房租低头',
+  '权':'愿那把能踩着所有人上位的权柄，落进你掌心',
+  '寿':'愿病与死都绕开你，给你一副怎么用都不坏的身子',
+  '名':'愿所有人的眼睛都落在你身上，舞台中央只站你一个',
+  '智':'愿你通晓一切，再没有解不开的题、看不透的人',
+  '仇':'愿那个伤过你的人，百倍尝还你受过的每一分疼',
+  '安':'愿从此风平浪静，你和你的人在安稳里终老',
+  '由':'愿挣脱所有的绳，去一个没人能拦得住你的地方',
+  '缘':'愿离散的人重新坐回一张桌，再也不分开',
+  '容':'愿镜中的你永远停在最好看的那个年纪',
+  '嗣':'愿你也能有个孩子，把空荡荡的餐桌重新坐满'
+};
+const FULFILL = {
+  '情':'那个人回到你身边','财':'金山银山堆满你的屋子','权':'那把能踩着所有人上位的权柄握进你手',
+  '寿':'病与死绕开你，给你一副怎么用都不坏的身子','名':'天下人的眼睛都落在你身上','智':'你通晓一切，再没有解不开的题',
+  '仇':'那个伤过你的人，为你所受的疼付了百倍','安':'风平浪静，你和你的人在安稳里终老',
+  '由':'你挣脱了所有的绳，去到没人拦得住你的地方','缘':'离散的人重新坐回那张桌',
+  '容':'镜中的你停在最好看的年纪','嗣':'你膝下多了一个孩子，把空荡的餐桌重新坐满'
+};
+const HARM = {
+  '记忆':'你忘了最该记得的那个人，连合照都认不出谁是谁','时日':'你余下的周末被悄悄充公，再没有真正属于自己的那天','至亲':'你最亲的人先你一步去了另一座城市，从此只是视频里的陌生人',
+  '技艺':'你赖以为生的本事，在一封裁员邮件里忽然一文不值','容颜':'镜中那张脸再也认不出是从前的你，滤镜也救不回来','气运':'你所有的好运都拐去了别人那边，摇号永远轮不到你',
+  '声望':'你的名字成了同事茶余饭后的笑柄，群里提到你就有人发笑','血肉':'你身上少了一块，体检报告多了一页，再也长不回来','姓名':'再没有客户能叫出你的名字，工牌换了个新人',
+  '旧梦':'那个你规划了整年的梦，碎成了手机里删不净的草稿','安康':'你守了一年的平安，在一个加班夜里塌了一角','所爱':'你爱的人不再爱你，聊天框停在"对方正在输入"再没下文'
+};
+const TWIST_DESC = {
+  '得而失其':'得手的那一刻，你发现攥住的早已不是原先那个','形是神非':'形貌都还在，魂却早换了',
+  '时迁质变':'时过境迁，物是人非','代价旁落':'代价没落在你身上，却落到了你最爱的人身上',
+  '镜花水月':'到头来不过是镜中花、水中月','物极必反':'事情走到极处，反而调头咬了你一口',
+  '名实相悖':'名还是那个名，里子却不是那回事','缘尽于此':'缘分，到此为止',
+  '求仁得怨':'你求的是仁，得来的却是怨','盛极而衰':'盛到极顶，便是衰的开始'
+};
+const CONTRACT_NOTE = {
+  '等价':'幽冥从不白拿，这一笔，账平。','掠夺':'它不是凭空给你，是从别处抢来塞进你怀里的。',
+  '置换':'你拿到的，是用别的东西换的。','质押':'你押出去的，比拿到的更贵。',
+  '献祭':'有人替你垫了这趟的祭。','寄生':'它住进了你身子里，再没打算走。',
+  '抵换':'一进一出，抵的却是你没想到的那一笔。','赊欠':'先给你，回头再连本带利地收。'
+};
+const SENTIMENT_NOTE = {
+  '渴':'你写得发颤，像是再晚一刻就来不及。','惧':'你写下时满手是汗——怕的从来不是得不到，是得到后守不住。',
+  '怨':'你咬着牙写，每个字都像要从纸里扎出来。','恋':'你写得很慢，像在把那个人再摸一遍。',
+  '释':'你写得平静，仿佛早就知道会有这一天。'
+};
+// 用"如愿以偿"类型(愿望 + 规则/咒语 + 教训) + 八要素 + 十序列，
+// 把每张卡的兑现写成五幕时间轴：开场/切入/激励→转折(伪胜利)→再转(急转直下)
+// →危机/导入→高潮/结局(人物弧光完成 + 殃及下一环)
+function buildStory(c, prev, next){
+  const wish = WISH[c.domain] || '你写下了心愿';
+  const fulfill = FULFILL[c.domain] || '你的愿望成了真';
+  const harm = HARM[c.price] || '你失去了最珍视的东西';
+  const twist = TWIST_DESC[c.twist] || '事与愿违';
+  const contractNote = CONTRACT_NOTE[c.contract] || '';
+  const sentNote = SENTIMENT_NOTE[c.sentiment] || '';
+  const manifest = c.manifest || '';
+  const price = PRICE_COST[c.price] || '';
+  const prevWish = WISH[prev.domain] || '一个愿望';
+  const nextHarm = HARM[next.price] || '他将要失去的，连自己都还不知道';
+
+  // ①开场+②切入+③激励(上路)：身份(负价值定语)+现状，被上一环的兑现殃及，于是亲手许愿
+  const s1 = `你${c.originModern}本以为日子就这么将就下去。直到${prev.arche}在符纸上许的愿落了地——${prevWish}——你才发现自己原来是那场兑现里，被悄悄算进账的一笔。于是你也伸了手，在泛黄的信上写下：「${wish}」${sentNote ? '，' + sentNote : '。'}契约成了，约一昼夜，规则开始生效。`;
+  // ④进展+⑤转折(伪胜利/游戏)：愿望像真的一样摆到面前，你以为赢了，规则的苗头却已渗出
+  const s2 = `愿望像真的一样摆到了你面前：${fulfill}。你松了口气，甚至想笑——规则似乎没那么可怕。可符纸边角已经渗出一点别的颜色：${twist}的苗头，正从你最不经意的地方长出来。`;
+  // ⑥再转(急转直下)：绕过动作实现欲望，你最怕的那一种不再只是怕，而是正在发生
+  const s3 = `${fulfill}，你以为攥住了，可${twist}，你最怕的那一种不再只是怕，而是正在发生：${harm}。你这才明白，愿望是绕开了你自己的手实现的——你没赢，只是先付了首付。`;
+  // ⑦危机+⑧导入：代价全面落地，生活被悄悄改写，教训成了每天睁眼要面对的日常
+  const s4 = `${manifest}你回头看，日子已经被悄悄改写成另一个版本。${price}，如今成了你每天睁眼就要面对的日常。规则从不在价目表上写清，它只从你最不常查的那张卡扣款。`;
+  // ⑨高潮+⑩结局(人物弧光)：真得到却成了最怕的版本，点出教训(正价值>负价值)，殃及下一环
+  const s5 = `一年过去，你所求的到底落了地——${fulfill}，你却彻底成了你最怕的那一种——${twist}。${contractNote}教训很简单：你得到的一切，都用更贵的东西换。而你的这场兑现，成了${next.arche}坠入此局的缘由——${nextHarm}。`;
+
+  return [
+    { label:'一天后', text:s1 },
+    { label:'三天后', text:s2 },
+    { label:'七天后', text:s3 },
+    { label:'一个月后', text:s4 },
+    { label:'一年后', text:s5 }
+  ];
+}
+function buildChain(lib){
+  const N = lib.length;
+  const order = lib.map((_, i) => i);
+  let seed = 20260813;
+  const rng = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  for (let i = N - 1; i > 0; i--){
+    const j = Math.floor(rng() * (i + 1));
+    const t = order[i]; order[i] = order[j]; order[j] = t;
+  }
+  order.forEach((idx, pos) => {
+    const prevIdx = order[(pos - 1 + N) % N];
+    const nextIdx = order[(pos + 1) % N];
+    lib[idx].prevId = lib[prevIdx].id;
+    lib[idx].nextId = lib[nextIdx].id;
+    const stages = buildStory(lib[idx], lib[prevIdx], lib[nextIdx]);
+    lib[idx].storyStages = stages;
+    lib[idx].story = stages.map(s => `【${s.label}】${s.text}`).join('\n\n');
+  });
+}
+const SECTORS    = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const ORIGINS = [
+  '生于渡口，半生都在等人。','少时失火，记住了灰的味道。','曾在宫墙内外往返九次。',
+  '替人还过三次债，无人替他还。','把名字押给了风，至今未赎。','守一座无主的坟，不知是谁。',
+  '自井底爬出，从此惧光。','与镜中人立过约，镜已碎。','听够了承诺，便不再信。',
+  '亲手埋过最爱的人，土还很新。','走失在年关，再没找回方向。','以梦为食，醒来总是饿。',
+  '曾在秤上称过良心，轻得吓人。','替亡者捎过话，话却沉入水底。','数过九十九盏灯，唯独自己的灭了。',
+  '对镜梳妆半生，镜中人先老。','替人写过诀别信，落款是自己。'
+];
+// 现代触发事件：仅用于五幕故事正文开头，让"故事"是现代人的事情（卡片维度的"缘起"仍用上面的古风句）
+const ORIGINS_MODERN = [
+  '在写字楼里替别人加班到天亮，','守着一间租来的房子和分期付款，','把日子过成了一趟末班地铁，',
+  '在医院走廊里等过太多次结果，','把工资卡上的数字当成全部安全感，','在家长群里学会了秒回"收到"，',
+  '把父母的体检报告藏在抽屉最深处，','在面试和面试之间反复横跳，','和房东、催收、甲方周旋了一整年，',
+  '把婚礼请柬一封封划掉，','在试用期里把自己活成透明人，','隔着时差和家里人报喜不报忧，',
+  '对着镜子数过越来越少的头发，','在同事的升职朋友圈下面练习点赞，','在产房外和手术室外都坐过硬板凳，',
+  '把同学会邀请默默设为免打扰，'
+];
+const MANIFESTS = [
+  '所愿将至，所失先至。','门会开，但门槛会吃人。','代价以你最不经意之物结算。',
+  '实现的瞬间，你已不认得自己。','契成之时，天地各退一步。','它从不毁约，只是从不说价。',
+  '你得到的是愿望的影子。','偿还从你遗忘之处开始。','等价交换，天平由幽冥执掌。',
+  '你以为赢了，其实只是先付。','愿成那刻，灯灭三分。','它收下了你，连同你的后悔。',
+  '你求得之物，绕了一圈回到原点。','兑现之日，正是失去之时。','它许你一个答案，却收走提问的权利。'
+];
+
+function buildCardLibrary(){
+  const lib = [];
+  let n = 0;
+  const perDomain = Math.floor(200 / CARD_DOMAINS.length);
+  const extra = 200 - perDomain * CARD_DOMAINS.length;
+  CARD_DOMAINS.forEach((dm, d) => {
+    const count = perDomain + (d < extra ? 1 : 0);
+    for (let j = 0; j < count; j++){ n++;
+      const triple = (j * 7) % 125;
+      const ti = Math.floor(triple / 25) % TARGETS.length;
+      const si = Math.floor(triple / 5) % SENTIMENTS.length;
+      const ai = triple % ACTIONS.length;
+      const tenseIdx = j % TENSES.length;
+      const intensityIdx = Math.floor(j / TENSES.length) % INTENSITIES.length;
+      lib.push({
+        id: String(n).padStart(7, '0'),
+        domain: dm.key, domainName: dm.name,
+        arche: ARCHETYPES[dm.key][j % ARCHETYPES[dm.key].length],
+        target: TARGETS[ti].key, targetName: TARGETS[ti].name,
+        sentiment: SENTIMENTS[si].key, sentimentName: SENTIMENTS[si].name,
+        action: ACTIONS[ai].key, actionName: ACTIONS[ai].name,
+        tense: TENSES[tenseIdx].key, tenseName: TENSES[tenseIdx].name,
+        intensity: INTENSITIES[intensityIdx].key, intensityName: INTENSITIES[intensityIdx].name,
+        contract: CONTRACTS[(ti * 5 + si + ai) % CONTRACTS.length],
+        price: PRICES[(si * 5 + ai) % PRICES.length],
+        twist: TWISTS[(d * 5 + ai * 3) % TWISTS.length],
+        sector: SECTORS[n % SECTORS.length] + '·' + ((n * 3) % 29 + 1),
+        sha: (d * 2 + ti + ai) % 10,
+        origin: ORIGINS[n % ORIGINS.length],
+        originModern: ORIGINS_MODERN[n % ORIGINS_MODERN.length],
+        manifest: MANIFESTS[n % MANIFESTS.length]
+      });
+    }
+  });
+  return lib;
+}
+const CARD_LIB = buildCardLibrary();
+buildChain(CARD_LIB);
+
+function hashStr(s){
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function parseWish(wish){
+  const w = (wish || '').trim().toLowerCase();
+  const hit = (list) => list.reduce((best, item) => {
+    const s = item.words.reduce((a, k) => a + (w.includes(k.toLowerCase()) ? 1 : 0), 0);
+    return s > best.score ? { item, score: s } : best;
+  }, { item: null, score: 0 });
+  const dm = hit(CARD_DOMAINS), tg = hit(TARGETS), se = hit(SENTIMENTS), ac = hit(ACTIONS), ts = hit(TENSES), it = hit(INTENSITIES);
+  return {
+    domain: dm.score > 0 ? dm.item.key : null,
+    target: tg.score > 0 ? tg.item.key : null,
+    sentiment: se.score > 0 ? se.item.key : null,
+    action: ac.score > 0 ? ac.item.key : null,
+    tense: ts.score > 0 ? ts.item.key : null,
+    intensity: it.score > 0 ? it.item.key : null
+  };
+}
+function pickCardForWish(wish){
+  const v = parseWish(wish);
+  let best = null, bestScore = -1;
+  for (const c of CARD_LIB){
+    let sc = 0;
+    if (v.domain && c.domain === v.domain) sc += 4;
+    if (v.target && c.target === v.target) sc += 2;
+    if (v.sentiment && c.sentiment === v.sentiment) sc += 2;
+    if (v.action && c.action === v.action) sc += 2;
+    if (v.tense && c.tense === v.tense) sc += 2;
+    if (v.intensity && c.intensity === v.intensity) sc += 2;
+    sc += (hashStr((wish || '') + '|' + c.id) % 1000) / 10000;
+    if (sc > bestScore){ bestScore = sc; best = c; }
+  }
+  return best;
+}
+
+const VARIANT_LABEL = { z:'燃零符', a:'燃一符', b:'燃二符', c:'燃三符' };
+const VARIANT_NOTE = {
+  z:'未燃符，契未落于纸。',
+  a:'已燃一符，契落一分。',
+  b:'已燃二符，契落二分。',
+  c:'三符尽燃，契落三分。'
+};
+function cardVariant(card, burned){
+  const key = ({0:'z',1:'a',2:'b',3:'c'})[burned] || 'z';
+  return Object.assign({}, card, {
+    variant: key, burned: burned,
+    obsession: VARIANT_LABEL[key], note: VARIANT_NOTE[key]
+  });
+}
+
+// ===================== 渲染 =====================
+function shaPips(level){
+  let s = '';
+  for (let i = 0; i < 9; i++){
+    s += i < level ? '◆' : '<span class="o">◇</span>';
+  }
+  return s;
+}
+function cardHTML(c, lit){
+  const vtag = c.variant ? `<div class="vtag">${c.variant}·${c.obsession}</div>` : '';
+  const vnote = c.note ? `<div class="vnote">${c.note}</div>` : '';
+  const sha = c.sha;
+  return `
+    <div class="idcard ${lit ? 'lit' : ''}">
+      ${vtag}
+      <div class="top">
+        <div class="idno">No. ${c.id}</div>
+        <div class="seal">${c.domain}</div>
+      </div>
+      <div class="arche">${c.arche}</div>
+      <div class="domain">执念域 · ${c.domainName}</div>
+      <div class="fields">
+        <div class="field"><div class="k">愿涉</div><div class="v">${c.targetName || c.target}</div></div>
+        <div class="field"><div class="k">情性</div><div class="v">${c.sentimentName || c.sentiment}</div></div>
+        <div class="field"><div class="k">愿行</div><div class="v">${c.actionName || c.action}</div></div>
+        <div class="field"><div class="k">契性</div><div class="v">${c.contract}</div></div>
+        <div class="field"><div class="k">价码</div><div class="v">${c.price}</div>${PRICE_COST[c.price] ? `<div class="cost-sub">${PRICE_COST[c.price]}</div>` : ''}</div>
+        <div class="field"><div class="k">扭曲</div><div class="v">${c.twist}</div></div>
+        <div class="field"><div class="k">愿时</div><div class="v">${c.tenseName || c.tense}</div></div>
+        <div class="field"><div class="k">愿度</div><div class="v">${c.intensityName || c.intensity}</div></div>
+      </div>
+      <div class="sha"><span class="k">煞气</span> &nbsp;<span class="pips">${shaPips(sha)}</span></div>
+      <div class="origin">缘起 · ${c.origin}</div>
+      <div class="manifest">显化 · ${c.manifest}</div>
+      <div class="back">
+        <div class="back-h">背面 · 此人之契（保存，游戏内不显示）</div>
+        <div class="story">${(c.storyStages && c.storyStages.length) ? c.storyStages.map(s => `<div class="stage"><span class="stage-l">${s.label}</span><span class="stage-t">${s.text}</span></div>`).join('') : (c.story || '')}</div>
+        <div class="chain">因果链 · 前因 ${c.prevId} → 本卡 ${c.id} → 殃及 ${c.nextId}</div>
+      </div>
+      ${vnote}
+    </div>`;
+}
+
+const grid = document.getElementById('grid');
+const countEl = document.getElementById('count');
+const filtersEl = document.getElementById('filters');
+let activeFilter = 'all';
+
+function render(){
+  let list = CARD_LIB;
+  if (activeFilter !== 'all') list = CARD_LIB.filter(c => c.domain === activeFilter);
+  grid.innerHTML = list.map(c => cardHTML(c, false)).join('');
+  countEl.textContent = `当前显示 ${list.length} 张` + (activeFilter === 'all' ? '（共 200 张）' : '');
+}
+
+// 过滤器：全部 + 10 域
+const filterBtns = [{key:'all', name:'全部'}].concat(CARD_DOMAINS.map(d => ({key:d.key, name:d.name})));
+filtersEl.innerHTML = filterBtns.map(f =>
+  `<button data-key="${f.key}" class="${f.key==='all'?'active':''}">${f.key==='all'?'全部':f.name+'·'+f.key}</button>`
+).join('');
+filtersEl.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  activeFilter = b.dataset.key;
+  [...filtersEl.children].forEach(x => x.classList.toggle('active', x === b));
+  render();
+});
+render();
+
+// 试算
+const resultCard = document.getElementById('resultCard');
+document.getElementById('testBtn').addEventListener('click', () => {
+  const wish = document.getElementById('wishInput').value;
+  const burned = parseInt(document.querySelector('input[name=burn]:checked').value, 10);
+  const vec = parseWish(wish);
+  const base = pickCardForWish(wish);
+  const card = cardVariant(base, burned);
+  resultCard.innerHTML =
+    `<div class="result-meta">解析向量：执念域=${vec.domain||'—'} · 愿涉=${vec.target||'—'} · 情性=${vec.sentiment||'—'} · 愿行=${vec.action||'—'} ｜ 燃 ${burned} 符 → ${card.variant}</div>` +
+    cardHTML(card, true);
+  resultCard.classList.add('show');
+  resultCard.scrollIntoView({ behavior:'smooth', block:'nearest' });
+});
+document.getElementById('wishInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('testBtn').click();
+});
+</script>
+</body>
+</html>
