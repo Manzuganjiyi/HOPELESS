@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PLESHOSE · 还愿册</title>
+<style>
+  :root{
+    --ink:#0c0a09;          /* 墨黑底 */
+    --paper:#16120f;        /* 略亮的墨 */
+    --ash:#e9e5dd;          /* 灰白字 */
+    --ash-dim:#a59c8e;      /* 灰白·次级 */
+    --cinnabar:#c0463a;     /* 朱砂 */
+    --cinnabar-soft:#9c3a30;
+    --line:#2a2420;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--ink);color:var(--ash);
+    font-family:"Noto Serif SC","Songti SC","SimSun",Georgia,serif;
+    line-height:1.85;-webkit-font-smoothing:antialiased}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+  .wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
+  header.top{text-align:center;margin-bottom:40px}
+  header.top .mark{color:var(--cinnabar);letter-spacing:.5em;font-size:13px}
+  header.top h1{font-weight:600;letter-spacing:.32em;margin:.4em 0 .2em;font-size:26px}
+  header.top p{color:var(--ash-dim);font-size:13px;letter-spacing:.18em;margin:0}
+  .stage{min-height:46vh}
+  .panel{background:linear-gradient(180deg,#17130f,#120e0b);
+    border:1px solid var(--line);border-radius:4px;padding:34px 30px;
+    box-shadow:0 0 0 1px #000 inset, 0 18px 60px rgba(0,0,0,.5)}
+  .panel .day{color:var(--cinnabar);font-size:12px;letter-spacing:.3em;margin-bottom:18px}
+  .panel .body{font-size:17px;white-space:pre-wrap;color:var(--ash)}
+  .panel .who{color:var(--ash-dim);font-size:13px;margin-top:22px;letter-spacing:.1em}
+  .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
+  button{font-family:inherit;cursor:pointer;background:transparent;color:var(--ash);
+    border:1px solid var(--cinnabar-soft);border-radius:3px;padding:11px 20px;
+    font-size:14px;letter-spacing:.14em;transition:background .2s,color .2s}
+  button:hover{background:var(--cinnabar);color:#fff;border-color:var(--cinnabar)}
+  button.ghost{border-color:var(--line);color:var(--ash-dim)}
+  button.ghost:hover{background:transparent;color:var(--ash);border-color:var(--ash-dim)}
+  .progress{display:flex;gap:6px;justify-content:center;margin:30px 0}
+  .progress i{width:22px;height:2px;background:var(--line)}
+  .progress i.on{background:var(--cinnabar)}
+  .ask{margin-top:8px;color:var(--ash-dim);font-size:14px;letter-spacing:.06em}
+  .choices{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+  .choice{text-align:left;padding:16px 18px;line-height:1.5}
+  .choice b{color:var(--cinnabar);letter-spacing:.2em}
+  .gate{margin-top:18px}
+  input[type=text]{width:100%;background:#0e0b09;border:1px solid var(--line);
+    color:var(--ash);font-family:inherit;font-size:17px;padding:13px 14px;
+    border-radius:3px;letter-spacing:.18em}
+  input[type=text]:focus{outline:none;border-color:var(--cinnabar)}
+  .hint{color:var(--ash-dim);font-size:12.5px;margin-top:10px;letter-spacing:.04em}
+  .err{color:var(--cinnabar);font-size:13px;margin-top:10px;min-height:18px}
+  .crumbs{color:var(--ash-dim);font-size:12px;letter-spacing:.2em;text-align:center;margin-bottom:22px}
+  .title-card{text-align:center;padding:20px 0 6px}
+  .title-card .t{font-size:22px;letter-spacing:.26em;color:var(--ash)}
+  .title-card .m{color:var(--cinnabar);font-size:13px;letter-spacing:.22em;margin-top:10px}
+  .lastchars{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:24px 0}
+  .lastchars span{width:38px;height:38px;border:1px solid var(--line);border-radius:3px;
+    display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--cinnabar)}
+  .lastchars span small{display:block;font-size:9px;color:var(--ash-dim);position:absolute}
+  .fade{animation:fade .6s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  footer{text-align:center;color:#5b5249;font-size:11px;letter-spacing:.2em;margin-top:54px}
+  .seal{color:var(--cinnabar);font-size:12px;letter-spacing:.4em;text-align:center;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="mark">P L E S H O S E</div>
+    <h1>还 愿 册</h1>
+    <p>你在一个深夜写信许愿</p>
+  </header>
+  <div id="app" class="stage"></div>
+  <footer>墨黑底 · 灰白字 · 朱砂点缀 · 细思极恐</footer>
+</div>
+
+<script>
+const DEMO_CODE = '丙申三一〇〇'; // 演示用「写愿时得的名姓」
+const TIER5_KEY = '你翻过的每一页都是你';
+let DATA = null;
+let state = { stage:'intro', cardId:null, day:0, path:{}, lastChars:[] };
+
+const $ = (s)=>document.querySelector(s);
+const app = ()=>document.getElementById('app');
+
+function getCard(id){ return DATA.cards.find(c=>c.id===id); }
+function norm(s){ return (s||'').trim().toLowerCase()
+  .replace(/[0-9]/g,d=>({0:'〇',1:'一',2:'二',3:'三',4:'四',5:'五',6:'六',7:'七',8:'八',9:'九'}[d]))
+  .replace(/[零○壹贰叁肆伍陆柒捌玖两]/g,d=>({零:'〇',○:'〇',壹:'一',贰:'二',叁:'三',肆:'四',伍:'五',陆:'六',柒:'七',捌:'八',玖:'九',两:'二'}[d])); }
+function reverse(s){ return norm(s).split('').reverse().join(''); }
+
+function render(html){ app().innerHTML = '<div class="fade">'+html+'</div>'; }
+
+// 收集前四层十张卡 day7 末字（按卡序）
+function collectLastChars(){
+  const order = ['0000301','0000302','0000303','0000304','0000305','0000306','0000307','0000308','0000309','0000311'];
+  return order.map(id=>{ const c=getCard(id); const t=c.story[6].text; return t.charAt(t.length-1); });
+}
+
+// ── 各阶段 ──
+function stageIntro(){
+  state.stage='intro';
+  render(`
+    <div class="panel">
+      <div class="day">第 零 日 · 落 笔</div>
+      <div class="body">你来还愿了。系统给了你一个名姓，说是记号，其实是一把钥匙。
+
+你写愿那夜，得的名姓是：<span style="color:var(--cinnabar);letter-spacing:.2em">丙申三一〇〇</span>
+
+册子认名姓，正如它认你。要把门开，你得先把这串名姓，倒着写回来。</div>
+      <div class="gate">
+        <input id="code" type="text" placeholder="把 丙申三一〇〇 倒过来写……" autocomplete="off" />
+        <div class="err" id="err"></div>
+        <div class="hint">提示：最后一个字写最前。倒过来是 〇〇一三申丙。</div>
+      </div>
+      <div class="row">
+        <button onclick="tryEnter()">交还名姓，开门</button>
+        <button class="ghost" onclick="enterReading()">我只是来读故事的</button>
+      </div>
+    </div>`);
+  setTimeout(()=>document.getElementById('code')?.focus(),50);
+}
+function tryEnter(){
+  const v = document.getElementById('code').value;
+  if(norm(v) === reverse(DEMO_CODE)){ enterReading(); }
+  else { document.getElementById('err').textContent='名姓不对，册子不认。再倒一次试试。'; }
+}
+function enterReading(){
+  state.stage='reading'; state.cardId='0000301'; state.day=0; state.lastChars=[];
+  renderCard();
+}
+function renderCard(){
+  const c = getCard(state.cardId);
+  const d = c.story[state.day];
+  const total = c.story.length;
+  const progress = Array.from({length:total},(_,i)=>`<i class="${i<=state.day?'on':''}"></i>`).join('');
+  const isLast = state.day === total-1;
+  let nextBtn;
+  if(!isLast){ nextBtn = `<button onclick="nextDay()">翻到下一页</button>`; }
+  else { nextBtn = `<button onclick="afterCard()">这一页读完了</button>`; }
+  render(`
+    <div class="crumbs">${breadcrumb(c)}</div>
+    <div class="panel">
+      <div class="day">${d.label}</div>
+      <div class="body">${escapeHtml(d.text)}</div>
+      <div class="who">${c.name} · ${c.motif}</div>
+    </div>
+    <div class="progress">${progress}</div>
+    <div class="row">${nextBtn}</div>
+  `);
+}
+function escapeHtml(s){ return (s||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+function breadcrumb(c){
+  const names={1:'引子',2:'三毒',3:'三学',4:'两半',5:'合册'};
+  return `第 ${c.tier} 层 · ${names[c.tier]||''} · ${c.name}`;
+}
+function nextDay(){ state.day++; renderCard(); }
+function afterCard(){
+  const c = getCard(state.cardId);
+  if(c.tier===1){ stageBranch2(); }
+  else if(c.tier===2){ stageBranch3(c); }
+  else if(c.tier===3){ stageBranch4(c); }
+  else if(c.tier===4){ stageT5gate(); }
+}
+// T1 末字收进 acrostic
+function recordLast(){
+  const c=getCard(state.cardId);
+  const t=c.story[6].text; state.lastChars.push(t.charAt(t.length-1));
+}
+
+// T2：认本命之毒
+function stageBranch2(){
+  recordLast();
+  const t2 = DATA.cards.filter(c=>c.tier===2);
+  render(`
+    <div class="panel">
+      <div class="day">门 后 · 认 毒</div>
+      <div class="body">誊抄人留了三道门，门上各写一个字。你读着自己的页边，认出那一个一直推着你走的东西。</div>
+      <div class="choices">
+        ${t2.map(c=>`<button class="choice" onclick="pickPoison('${c.poison}')"><b>${c.poison}</b> · ${c.motif}</button>`).join('')}
+      </div>
+    </div>`);
+}
+function pickPoison(p){
+  state.path.poison=p;
+  const c = DATA.cards.find(x=>x.tier===2 && x.poison===p);
+  state.cardId=c.id; state.day=0; renderCard();
+}
+// T3：毒推学（自动）
+function stageBranch3(c){
+  recordLast();
+  const map={'贪':'戒','嗔':'定','痴':'慧'};
+  const study=map[c.poison];
+  const t3=DATA.cards.find(x=>x.tier===3 && x.name===study+'者');
+  render(`
+    <div class="panel">
+      <div class="day">门 后 · 找 药</div>
+      <div class="body">你的病有解药。${c.poison}的反面，是 ${study}。你落进了「${t3.name}」这一页。</div>
+      <div class="row"><button onclick="gotoCard('${t3.id}')">继续读</button></div>
+    </div>`);
+}
+function gotoCard(id){ state.cardId=id; state.day=0; renderCard(); }
+// T4：需互补同伴（演示可自选）
+function stageBranch4(c){
+  recordLast();
+  const own = c.name.charAt(0); // 戒/定/慧
+  const comp={戒:['定','慧'],定:['戒','慧'],慧:['戒','定']};
+  render(`
+    <div class="panel">
+      <div class="day">门 后 · 两 半</div>
+      <div class="body">你持「${own}」。这一道门，一个人拼不开，得找一个持互补之学的人，两人各捏半页，诚实互亮，门才活。
+
+（真实游玩需另一位玩家；此处演示，请代为选一位同伴所持之学。）</div>
+      <div class="choices">
+        ${comp[own].map(s=>`<button class="choice" onclick="pickPeer('${own}','${s}')">同伴持 · ${s}</button>`).join('')}
+      </div>
+    </div>`);
+}
+function pickPeer(own,peer){
+  const pair=[own,peer].sort().join('');
+  const t4={戒定:'0000308',定慧:'0000309',戒慧:'0000311'}[pair];
+  state.cardId=t4; state.day=0; renderCard();
+}
+// T5 门：acrostic
+function stageT5gate(){
+  recordLast();
+  const collected = collectLastChars();
+  const shown = collected.map(ch=>`<span>${ch}</span>`).join('');
+  render(`
+    <div class="panel">
+      <div class="day">最 后 一 道 门</div>
+      <div class="body">前十封信，你都读完了。回看每一封最后一页的最后一个字，它们自己拼成了一句话。
+
+把这句话，写回来。</div>
+      <div class="lastchars">${shown}</div>
+      <div class="hint">上面是十封信末字，按读的顺序排好。连起来，就是开门的钥匙。</div>
+      <div class="gate">
+        <input id="key" type="text" placeholder="把末字连成的一句话写回来……" autocomplete="off" />
+        <div class="err" id="err"></div>
+      </div>
+      <div class="row"><button onclick="tryT5()">推门</button></div>
+    </div>`);
+  setTimeout(()=>document.getElementById('key')?.focus(),50);
+}
+function tryT5(){
+  const v=document.getElementById('key').value;
+  if(norm(v)===norm(TIER5_KEY)){ openT5(); }
+  else { document.getElementById('err').textContent='这句话不对。再回看每封最后一页的末字。'; }
+}
+function openT5(){
+  state.stage='t5'; state.cardId='0000310'; state.day=0; renderCard();
+  // T5 读完给出收束印
+}
+
+async function boot(){
+  try{
+    const res = await fetch('./truth-cards-data.json');
+    DATA = await res.json();
+  }catch(e){
+    app().innerHTML = '<div class="panel"><div class="body">读不到 truth-cards-data.json。请通过本地服务器打开本页（例如在该目录运行 python -m http.server，再访问 reader.html）。</div></div>';
+    return;
+  }
+  stageIntro();
+}
+boot();
+</script>
+</body>
+</html>
