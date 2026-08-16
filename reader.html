@@ -1,157 +1,198 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>PLESHOSE · 夜信</title>
+<title>PLESHOSE · 七夜来信</title>
 <style>
   :root{
-    --bg:#0d0c0d; --ink:#d8d4cf; --ink-dim:#8a857f; --cinnabar:#b5402f;
-    --line:#26221f; --paper:#141210;
+    --bg:#14110f; --panel:#1d1916; --ink:#e8e0d4; --muted:#9a8f7e;
+    --cinnabar:#b5332e; --line:#332c26;
   }
-  *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;
-    line-height:1.85;letter-spacing:.02em;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:680px;margin:0 auto;padding:64px 24px 120px}
-  h1{font-weight:500;font-size:30px;letter-spacing:.18em;margin:0 0 6px}
-  .sub{color:var(--ink-dim);font-size:14px;letter-spacing:.06em;margin-bottom:42px}
-  textarea{width:100%;min-height:120px;background:var(--paper);color:var(--ink);
-    border:1px solid var(--line);border-radius:8px;padding:16px;font:inherit;
-    resize:vertical;outline:none}
-  textarea:focus{border-color:var(--cinnabar)}
-  button{font:inherit;cursor:pointer;border:1px solid var(--cinnabar);
-    background:transparent;color:var(--cinnabar);padding:11px 22px;border-radius:8px;
-    letter-spacing:.14em;transition:background .25s,color .25s;margin-top:18px}
-  button:hover{background:var(--cinnabar);color:#fff}
-  button.ghost{border-color:var(--line);color:var(--ink-dim)}
-  button.ghost:hover{background:var(--line);color:var(--ink)}
-  .letter{background:var(--paper);border:1px solid var(--line);border-radius:10px;
-    padding:30px 32px;margin-top:8px}
-  .meta{color:var(--ink-dim);font-size:13px;letter-spacing:.1em;margin-bottom:18px;
-    display:flex;justify-content:space-between;align-items:baseline;gap:12px;
-    border-bottom:1px solid var(--line);padding-bottom:12px}
-  .subject{color:var(--cinnabar);font-size:17px;letter-spacing:.08em;margin-bottom:14px}
-  .body{font-size:17px;white-space:pre-wrap}
-  .anomaly{margin-top:22px;padding:14px 16px;border-left:3px solid var(--cinnabar);
-    background:rgba(181,64,47,.08);color:#e6c3bb;font-size:14px;letter-spacing:.04em}
-  .anomaly b{color:var(--cinnabar);font-weight:500;letter-spacing:.1em}
-  .nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
-  .progress{color:var(--ink-dim);font-size:13px;letter-spacing:.1em;margin-top:18px;text-align:center}
-  .hint{margin-top:30px;color:var(--ink-dim);font-size:15px;text-align:center;
-    letter-spacing:.06em;line-height:1.9}
-  .hidden-box{margin-top:24px;background:#100e0d;border:1px solid var(--cinnabar);
-    border-radius:10px;padding:30px 32px}
-  .hidden-box .tag{color:var(--cinnabar);font-size:13px;letter-spacing:.2em;margin-bottom:18px}
-  .hidden-box p{margin:0 0 14px;font-size:16px}
-  .hidden-box .intro{color:var(--ink-dim)}
-  .hidden-box .closing{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);
-    color:#e6c3bb;font-style:normal}
-  ul{margin:8px 0 8px;padding-left:20px}
-  li{margin-bottom:10px;font-size:16px}
-  .foot{margin-top:48px;color:var(--ink-dim);font-size:12px;letter-spacing:.08em;text-align:center}
-  @media (prefers-reduced-motion: reduce){button{transition:none}}
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Songti SC","Noto Serif SC",serif; line-height:1.8;
+    -webkit-font-smoothing:antialiased; min-height:100vh;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:40px 22px 90px;}
+  h1{font-size:23px;font-weight:600;letter-spacing:3px;margin:0 0 6px;}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:30px;letter-spacing:1px;}
+  .banner{border:1px solid var(--line);background:var(--panel);border-radius:3px;
+    padding:10px 14px;color:var(--muted);font-size:12.5px;margin-bottom:26px;letter-spacing:.5px;}
+  .banner b{color:var(--cinnabar);}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px;letter-spacing:1px;}
+  textarea{
+    width:100%;min-height:96px;background:#100d0b;border:1px solid var(--line);
+    color:var(--ink);border-radius:3px;padding:13px 14px;font-size:16px;
+    font-family:inherit;line-height:1.7;resize:vertical;letter-spacing:1px;
+  }
+  textarea:focus{outline:none;border-color:var(--cinnabar);}
+  .btn{
+    margin-top:16px;background:transparent;border:1px solid var(--cinnabar);
+    color:var(--ink);border-radius:3px;padding:11px 22px;font-size:15px;
+    font-family:inherit;letter-spacing:2px;cursor:pointer;transition:background .2s ease;
+  }
+  .btn:hover{background:#211b17;}
+  .btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line);}
+  .btn.ghost{border-color:var(--line);color:var(--muted);}
+  .name-line{margin-top:26px;font-size:15px;color:var(--muted);letter-spacing:1px;}
+  .name-line b{color:var(--cinnabar);font-size:19px;letter-spacing:3px;}
+  .nights{margin-top:30px;display:flex;flex-direction:column;gap:12px;}
+  .night{
+    border:1px solid var(--line);border-radius:3px;background:var(--panel);
+    padding:14px 16px;cursor:pointer;transition:border-color .2s ease,transform .2s ease;
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+  }
+  .night:hover{border-color:var(--cinnabar);}
+  .night.locked{opacity:.45;cursor:not-allowed;}
+  .night.read{border-left:3px solid var(--cinnabar);}
+  .night .t{font-size:15px;letter-spacing:2px;}
+  .night .s{font-size:12px;color:var(--muted);letter-spacing:1px;}
+  .night .seal{color:var(--cinnabar);font-size:13px;}
+  .letter{
+    margin-top:14px;border:1px solid var(--line);border-radius:3px;background:#100d0b;
+    padding:26px 24px;white-space:pre-wrap;font-size:16px;line-height:2;letter-spacing:.5px;
+    animation:fade .5s ease;
+  }
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .guide{
+    margin-top:34px;border-left:3px solid var(--cinnabar);background:#211b17;
+    padding:14px 18px;color:var(--muted);font-size:14px;letter-spacing:.5px;line-height:1.9;
+  }
+  .guide b{color:var(--ink);}
+  .epilogue{
+    margin-top:20px;border:1px solid var(--line);border-radius:3px;background:#0e0b09;
+    padding:30px 26px;white-space:pre-wrap;font-size:16.5px;line-height:2.1;letter-spacing:.5px;
+    color:var(--ink);animation:fade .6s ease;
+  }
+  .hidden-tag{color:var(--cinnabar);font-size:12px;letter-spacing:3px;margin-bottom:14px;}
+  .foot{margin-top:40px;color:var(--muted);font-size:11.5px;letter-spacing:1px;text-align:center;}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important;}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div id="app"></div>
-  <div class="foot">PLESHOSE · 你写下的愿，会有人替你记着</div>
+  <h1>PLESHOSE</h1>
+  <div class="sub">七夜来信 · 你写下愿望，余下的交给深夜</div>
+  <div class="banner">轻度层即你自己的命运故事，来自后台 <b>208 张人物卡</b> 引擎。隐藏层是给好奇者的微弱引导，不阻断主线。</div>
+
+  <div id="stage-wish">
+    <label for="wish">写下你的一个愿望</label>
+    <textarea id="wish" placeholder="例如：我希望母亲身体健康、我想还清欠债、我考试能上岸……"></textarea>
+    <button class="btn" id="cast">落笔</button>
+  </div>
+
+  <div id="stage-read" style="display:none;">
+    <div class="name-line">你得到一个名姓：<b id="code">未显</b></div>
+    <div class="name-line" style="margin-top:6px;font-size:13px;">此后七夜，每一夜都会有信寄到。读完上一夜，下一夜才会显形。</div>
+    <div class="nights" id="nights"></div>
+    <div id="letter-host"></div>
+    <div id="guide-host"></div>
+  </div>
+
+  <div class="foot">PLESHOSE · 内部代号 HOPELESS 不外露</div>
 </div>
 
-<script>
-const KEY = 'pleshose_wish_v1';
+<script type="module">
+import { matchWish } from './cards-engine.mjs';
+import { buildLibrary, renderStory } from './story-engine.mjs';
 
-function esc(s){return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+const lib = buildLibrary();
+let days = null;          // 渲染后缓存，保证重读稳定
+let readSet = new Set();
+let revealedHidden = false;
 
-function renderStart(){
-  const last = localStorage.getItem(KEY) || '';
-  document.getElementById('app').innerHTML = `
-    <h1>夜信</h1>
-    <div class="sub">PLESHOSE · 写下你的愿，往后七个夜晚，它会一封一封讲给你听</div>
-    <textarea id="wish" placeholder="写下你心里那个愿……">${esc(last)}</textarea>
-    <div><button id="go">交给夜</button></div>
-  `;
-  document.getElementById('go').onclick = ()=>{
-    const v = document.getElementById('wish').value.trim();
-    if(!v){ alert('先写一个愿。'); return; }
-    localStorage.setItem(KEY, v);
-    loadAndStart(v);
-  };
+const $ = (id) => document.getElementById(id);
+
+$('cast').addEventListener('click', () => {
+  const wish = $('wish').value.trim();
+  if (!wish) { $('wish').focus(); return; }
+  const r = matchWish(wish, lib, 0);
+  let card, code, nameNote;
+  if (r.pool === 'forbidden') {
+    card = null;
+    code = '（无）';
+    nameNote = '你的愿，触碰了契约之外的东西。信没有寄出。';
+  } else if (r.pool === 'fallback') {
+    card = r.card; code = r.code || '未显';
+    nameNote = '你落笔时像在自言自语，于是分到了一张看破薄契。';
+  } else {
+    card = r.card; code = r.code;
+    nameNote = '';
+  }
+  if (!card) {
+    // 禁词：仅作收束提示，不展开故事
+    $('code').textContent = code;
+    $('stage-wish').style.display = 'none';
+    $('stage-read').style.display = 'block';
+    $('nights').innerHTML = '<div class="letter">' + nameNote + '</div>';
+    return;
+  }
+  days = renderStory(card, lib);   // 7 天
+  $('code').textContent = code + (nameNote ? '　' + nameNote : '');
+  $('stage-wish').style.display = 'none';
+  $('stage-read').style.display = 'block';
+  buildNights();
+});
+
+const NIGHT_LABELS = ['第一夜','第二夜','第三夜','第四夜','第五夜','第六夜','第七夜'];
+
+function buildNights(){
+  const host = $('nights');
+  host.innerHTML = '';
+  days.forEach((d, i) => {
+    const row = document.createElement('div');
+    const unlocked = i === 0 || readSet.has(i - 1);
+    row.className = 'night' + (unlocked ? '' : ' locked') + (readSet.has(i) ? ' read' : '');
+    row.innerHTML = '<span class="t">' + NIGHT_LABELS[i] + ' · ' + d.label + '</span>'
+      + '<span class="s">' + (readSet.has(i) ? '<span class="seal">已读</span>' : (unlocked ? '点开' : '未显形')) + '</span>';
+    if (unlocked) row.addEventListener('click', () => openNight(i));
+    host.appendChild(row);
+  });
 }
 
-let STATE = { card:null, idx:0 };
-
-async function loadAndStart(wish){
-  const res = await fetch('fate-cards-data.json');
-  const data = await res.json();
-  // 确定性分卡：hash wish
-  let h=0; for(let i=0;i<wish.length;i++) h=(h*31+wish.charCodeAt(i))>>>0;
-  STATE.card = data.cards[h % data.cards.length];
-  STATE.idx = 0;
-  renderEmail();
+function openNight(i){
+  const d = days[i];
+  readSet.add(i);
+  $('letter-host').innerHTML = '<div class="letter">' + escapeHtml(d.text) + '</div>';
+  if (i === days.length - 1) maybeShowGuide();
+  buildNights();
 }
 
-function renderEmail(){
-  const c = STATE.card;
-  const e = c.emails[STATE.idx];
-  const isLast = STATE.idx === c.emails.length-1;
-  const dayLabel = e.day===0 ? '入口' : ('第'+['零','一','二','三','四','五','六','七'][e.day]+'夜');
-  const anomalyHtml = e.anomaly
-    ? `<div class="anomaly"><b>你留意到</b>　${esc(e.anomaly)}</div>` : '';
-  const navHtml = STATE.idx===0
-    ? `<div class="nav"><span></span><button id="next">进入${dayLabel}之后</button></div>`
-    : isLast
-      ? `<div class="nav"><button class="ghost" id="prev">上一夜</button><span></span></div>`
-      : `<div class="nav"><button class="ghost" id="prev">上一夜</button><button id="next">下一夜</button></div>`;
-  document.getElementById('app').innerHTML = `
-    <div class="letter">
-      <div class="meta"><span>${esc(c.theme)}</span><span>${dayLabel}</span></div>
-      <div class="subject">${esc(e.subject)}</div>
-      <div class="body">${esc(e.text)}</div>
-      ${anomalyHtml}
-    </div>
-    ${navHtml}
-    <div class="progress">${STATE.idx+1} / ${c.emails.length}</div>
-  `;
-  if(document.getElementById('next')) document.getElementById('next').onclick=()=>{STATE.idx++;renderEmail();};
-  if(document.getElementById('prev')) document.getElementById('prev').onclick=()=>{STATE.idx--;renderEmail();};
-  if(isLast) renderHint();
-  window.scrollTo({top:0,behavior:'smooth'});
+function maybeShowGuide(){
+  if (revealedHidden) return;
+  const host = $('guide-host');
+  host.innerHTML = '<div class="guide">第七夜读完了。你总觉得，信里有些地方，<b>不太像只写给你一个人的</b>。'
+    + '<div style="margin-top:14px;"><button class="btn ghost" id="reread">重读，寻找不对劲</button></div></div>';
+  $('reread').addEventListener('click', showEpilogue);
 }
 
-function renderHint(){
-  const hint = document.createElement('div');
-  hint.className='hint';
-  hint.innerHTML = `你读完了七夜。<br/>可你总觉得，哪里不对。<br/><br/>
-    <button id="dig">重读，寻找不对劲的地方</button>`;
-  document.getElementById('app').appendChild(hint);
-  document.getElementById('dig').onclick = renderHidden;
+function showEpilogue(){
+  revealedHidden = true;
+  $('guide-host').innerHTML = ''
+    + '<div class="epilogue"><div class="hidden-tag">隐藏层 · 困惑又绝望</div>'
+    + escapeHtml(EPILOGUE)
+    + '</div>';
 }
 
-function renderHidden(){
-  const c = STATE.card;
-  const h = c.hidden;
-  const clues = c.emails.filter(e=>e.anomaly)
-    .map(e=>`<li>${esc(e.anomaly)}</li>`).join('');
-  document.getElementById('app').innerHTML = `
-    <div class="hidden-box">
-      <div class="tag">你翻出的不对劲</div>
-      <ul>${clues}</ul>
-      <p class="intro">${esc(h.intro)}</p>
-      <p><b style="color:var(--cinnabar);font-weight:500">几种解释</b></p>
-      <ul>${h.explanations.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-      <p><b style="color:var(--cinnabar);font-weight:500">几种办法</b></p>
-      <ul>${h.escapes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-      <p class="closing">${esc(h.closing)}</p>
-    </div>
-    <div class="nav"><button class="ghost" id="back">回到开头</button></div>
-  `;
-  document.getElementById('back').onclick = renderStart;
-  window.scrollTo({top:0,behavior:'smooth'});
-}
+const EPILOGUE = '你把这七夜又读了一遍。\n\n'
+  + '有好几种说法能解释它，每一条都讲得通，每一条又都对不上。\n'
+  + '有人说，这些信从来不是写给你一个人的，只是恰好落在你手里。\n'
+  + '有人说，写信的人是你以后，回头来提醒你自己。\n'
+  + '有人说，这整本书早就写好了，你只是翻到了写着你名字的那一页。\n\n'
+  + '你试过几种办法逃开：删掉、烧掉、当作从没发生过。每试一种，你都清清楚楚知道它解不了。\n\n'
+  + '你最后停在一种安静里，不是怕，也不是怒，是认了。\n'
+  + '好像有很多解释，但每一种都不对。\n'
+  + '好像有很多办法，但每一种都不能让人满意。\n\n'
+  + '你合上信，发现自己的手，正按在第一个字上。';
 
-renderStart();
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
 </script>
 </body>
 </html>
