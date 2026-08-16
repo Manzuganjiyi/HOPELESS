@@ -97,11 +97,16 @@
   <div class="foot">PLESHOSE · 内部代号 HOPELESS 不外露</div>
 </div>
 
-<script type="module">
-import { matchWish } from './cards-engine.mjs';
-import { buildLibrary, renderStory } from './story-engine.mjs';
+<script src="engine-bundle.js"></script>
+<script>
+window.addEventListener('error', function(e){
+  var h=document.getElementById('letter-host');
+  if(h) h.innerHTML='<div class="letter" style="color:var(--cinnabar)">载入出错：'+(e.message||e)+'</div>';
+});
 
-const lib = buildLibrary();
+
+
+const lib = __story.buildLibrary();
 let days = null;          // 渲染后缓存，保证重读稳定
 let readSet = new Set();
 let revealedHidden = false;
@@ -111,7 +116,7 @@ const $ = (id) => document.getElementById(id);
 $('cast').addEventListener('click', () => {
   const wish = $('wish').value.trim();
   if (!wish) { $('wish').focus(); return; }
-  const r = matchWish(wish, lib, 0);
+  const r = __cards.matchWish(wish, lib, 0);
   let card, code, nameNote;
   if (r.pool === 'forbidden') {
     card = null;
@@ -132,7 +137,7 @@ $('cast').addEventListener('click', () => {
     $('nights').innerHTML = '<div class="letter">' + nameNote + '</div>';
     return;
   }
-  days = renderStory(card, lib);   // 7 天
+  days = __story.renderStory(card, lib);   // 7 天
   $('code').textContent = code + (nameNote ? '　' + nameNote : '');
   $('stage-wish').style.display = 'none';
   $('stage-read').style.display = 'block';
@@ -193,6 +198,7 @@ const EPILOGUE = '你把这七夜又读了一遍。\n\n'
 function escapeHtml(s){
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
+
 </script>
 </body>
 </html>
