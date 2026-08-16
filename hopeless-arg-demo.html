@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HOPELESS · 燃烧页</title>
+<style>
+  /* taste-skill locks: 单一强调色 = 朱砂(cinnabar)；金色仅作"名姓/代号"语义高亮（同暖族）。圆角：卡片/输入框 3px，印章全圆（刻意 印章 母题）。主题：按品牌 PRD §1.5 锁定暗色。 */
+  :root{
+    --bg:#0c0c0e; --paper:#141416; --edge:#2a2a2e; --ink:#d6d2c8;
+    --ink-dim:#8d897f; --cinnabar:#c0392b; --cinnabar-dim:#7d2820; --gold:#b8893f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    display:flex; justify-content:center; padding:48px 16px; min-height:100vh;
+  }
+  .sheet{
+    width:100%; max-width:660px; background:var(--paper);
+    border:1px solid var(--edge); border-radius:4px; padding:40px 36px;
+    position:relative; box-shadow:0 0 60px rgba(0,0,0,.6) inset, 0 10px 40px rgba(0,0,0,.5);
+  }
+  .sheet::before{
+    content:""; position:absolute; inset:9px; border:1px solid var(--edge);
+    border-radius:2px; pointer-events:none; opacity:.6;
+  }
+  h1{font-size:30px; letter-spacing:14px; margin:0 0 2px; color:var(--ink); font-weight:400;}
+  .title-seal{position:absolute; right:26px; top:26px; width:52px; height:52px;
+    border:1.5px solid var(--cinnabar); border-radius:50%; display:flex; align-items:center;
+    justify-content:center; color:var(--cinnabar); font-size:22px; transform:rotate(-6deg);
+    opacity:.8; letter-spacing:0;}
+  .sub{font-size:13px; color:var(--ink-dim); letter-spacing:3px; margin-bottom:30px;}
+  label{display:block; font-size:13px; letter-spacing:3px; color:var(--ink-dim); margin:20px 0 10px;}
+  textarea{
+    width:100%; background:#0a0a0c; border:1px solid var(--edge); border-radius:3px;
+    padding:14px 16px; font-family:inherit; font-size:16px; color:var(--ink);
+    line-height:1.8; min-height:96px; resize:vertical;
+  }
+  textarea:focus{outline:none; border-color:var(--cinnabar-dim);}
+  button{
+    margin-top:22px; background:transparent; color:var(--ink);
+    border:1px solid var(--cinnabar-dim); padding:11px 30px; border-radius:3px;
+    font-family:inherit; font-size:15px; letter-spacing:5px; cursor:pointer;
+    transition:background .25s ease, color .25s ease, border-color .25s ease, transform .1s ease;
+  }
+  button:hover{background:var(--cinnabar); color:#f6efe6; border-color:var(--cinnabar);}
+  button:active{transform:translateY(1px);}
+  .hidden{display:none;}
+
+  /* 燃烧页 · 朱砂符纸 */
+  .talismans{display:flex; gap:16px; margin-top:6px;}
+  .futal{
+    width:74px; height:108px; border:1px solid var(--cinnabar-dim); border-radius:2px;
+    background:linear-gradient(180deg,#1a1414,#0e0a0a); color:var(--cinnabar);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-size:30px; cursor:pointer; position:relative; transition:.3s; user-select:none;
+    box-shadow:0 0 0 rgba(192,57,43,0);
+  }
+  .futal .glyph{opacity:.85;}
+  .futal .num{position:absolute; bottom:8px; font-size:11px; color:var(--ink-dim); letter-spacing:1px;}
+  .futal.lit{
+    border-color:var(--cinnabar); color:#ffb199;
+    background:linear-gradient(180deg,#3a1c18,#1a0c0a);
+    box-shadow:0 0 22px rgba(192,57,43,.55);
+  }
+  .futal.lit .glyph{animation:flick .18s infinite alternate;}
+  @keyframes flick{from{opacity:.7;}to{opacity:1; text-shadow:0 0 10px var(--cinnabar);}}
+
+  /* 命运信笺 */
+  .letter{border-left:2px solid var(--cinnabar-dim); background:#0e0e10; padding:18px 20px; margin-top:14px;}
+  .code{font-size:22px; letter-spacing:5px; color:var(--gold); margin:6px 0 14px;}
+  .day{margin:0 0 16px; padding-bottom:14px; border-bottom:1px dashed var(--edge);}
+  .day:last-child{border-bottom:none;}
+  .day b{color:var(--cinnabar); letter-spacing:3px; font-size:13px; font-weight:400;}
+  .day p{margin:8px 0 0; line-height:2; font-size:15.5px; color:var(--ink);}
+  .hint{margin-top:16px; font-style:italic; color:var(--ink-dim); font-size:13px;
+    border-top:1px dashed var(--edge); padding-top:12px;}
+  .seal-ok{display:inline-block; margin-top:14px; width:46px; height:46px; border:1.5px solid var(--cinnabar);
+    border-radius:50%; color:var(--cinnabar); display:flex; align-items:center; justify-content:center;
+    font-size:20px; transform:rotate(-8deg);}
+  input[type=text]{
+    width:100%; background:#0a0a0c; border:1px solid var(--edge); border-radius:3px;
+    padding:12px 14px; font-family:inherit; font-size:16px; color:var(--ink); letter-spacing:2px;
+  }
+  input[type=text]:focus{outline:none; border-color:var(--cinnabar-dim);}
+  .err{color:var(--cinnabar); font-size:13px; margin-top:8px;}
+  .small{font-size:12px; color:var(--ink-dim); letter-spacing:1px; margin-top:12px; line-height:1.7;}
+  .openbtn{margin-top:14px; font-size:13px; letter-spacing:3px; padding:8px 22px;}
+  .truth .letter{border-left-color:var(--gold);}
+  .truth h1{color:var(--gold);}
+
+  /* taste-skill: 任意动效在 reduced-motion 下塌为静态 */
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+    .futal.lit .glyph{text-shadow:none;}
+  }
+</style>
+</head>
+<body>
+<div class="sheet" id="app">
+  <div class="title-seal">焚</div>
+  <h1>HOPELESS</h1>
+  <div class="sub">许愿必现 · 但以最糟的方式</div>
+
+  <!-- 燃烧页：许愿 + 点燃符纸 -->
+  <section id="step-wish">
+    <label>在册子上落一笔你的愿望</label>
+    <textarea id="wish" placeholder="例如：我希望暴富赚大钱 / 我想让老公身体健康 / 我想时间倒流"></textarea>
+    <label>点燃符纸（0-3 张，决定叙述焦距）</label>
+    <div class="talismans" id="futals">
+      <div class="futal" data-i="0"><span class="glyph">符</span><span class="num">壹</span></div>
+      <div class="futal" data-i="1"><span class="glyph">符</span><span class="num">贰</span></div>
+      <div class="futal" data-i="2"><span class="glyph">符</span><span class="num">叁</span></div>
+    </div>
+    <button id="wishBtn">点 燃 · 许 愿</button>
+    <div class="small">试试「我想时间倒流」会走到另一条路（禁词池）。本原型把 PRD 的「登记邮箱→隔夜入口信→燃烧页」压缩到一屏，但你许下的愿、点的符、以及之后逐日滴来的命运，都是 PRD 规定的样子。</div>
+  </section>
+
+  <!-- 你的命运人物卡：7 天信笺逐封拆开 -->
+  <section id="step-card" class="hidden">
+    <label>册子已为你落下一笔</label>
+    <div class="letter">
+      <div style="font-size:13px;color:var(--ink-dim);letter-spacing:2px;">命运人物卡 · <span id="cardId"></span></div>
+      <div style="margin-top:8px;font-size:13px;color:var(--ink-dim);">册子给你的名姓：</div>
+      <div class="code" id="code"></div>
+      <div id="days"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+    <label>若你起疑，把册子给你的名姓重新交还于此（中文或阿拉伯数字皆可）</label>
+    <input type="text" id="codeInput" placeholder="例：辛未零陆伍壹 或 辛未0651" />
+    <button id="unlockBtn">交 还 名 姓</button>
+    <div class="err" id="err"></div>
+    <div class="small">提示：第一天那句暗线里的名姓，就是第七天那道门的钥匙。读完了七封，再决定要不要交还。</div>
+  </section>
+
+  <!-- 誊抄人（T1 真相卡） -->
+  <section id="step-truth" class="hidden truth">
+    <label>册子认出了你，誊抄人递来第一页</label>
+    <div class="letter">
+      <div style="font-size:13px;color:var(--ink-dim);letter-spacing:2px;">真相人物卡 · 第一层 · <span id="t1name"></span> · 传说</div>
+      <div id="t1story"></div>
+      <div style="margin-top:14px;"><span class="seal-ok">认</span></div>
+    </div>
+    <div class="small">原型只做到 T1。T2（贪/嗔/痴）→ T3（戒/定/慧）→ T4（需他人信息）→ T5（全集）尚在设计中。<br>视觉与仪式依据 PRD v1.1 §1.5 / §7.3 / FR3：墨黑底、灰白字、朱砂点缀、燃烧页符纸。</div>
+  </section>
+</div>
+
+<script type="module">
+  import { buildLibrary, renderStory } from './story-engine.mjs';
+  import { matchWish } from './cards-engine.mjs';
+  import { matchTruthEntry, TRUTH_HINT } from './truth-cards.mjs';
+
+  const lib = buildLibrary();
+  let curCode = null;
+  let burn = 0;
+  let opened = 0;          // 已拆开的命运信笺数
+  let fullDays = [];       // 表面卡 7 天
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => (s||'').replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+  // 符纸点燃
+  document.querySelectorAll('.futal').forEach(el=>{
+    el.onclick = () => {
+      const i = +el.dataset.i;
+      if (el.classList.contains('lit')) { el.classList.remove('lit'); burn--; }
+      else if (burn < 3) { el.classList.add('lit'); burn++; }
+    };
+  });
+
+  function show(id){ ['step-wish','step-card','step-truth'].forEach(s=>$(s).classList.add('hidden')); $(id).classList.remove('hidden'); }
+
+  $('wishBtn').onclick = () => {
+    const wish = $('wish').value.trim();
+    if(!wish){ $('err').textContent='请先落一笔愿望。'; return; }
+    const r = matchWish(wish, lib, burn);
+    curCode = r.code; opened = 0; fullDays = [];
+    if(r.pool === 'forbidden'){
+      $('cardId').textContent = '禁词 · 残酷结局';
+      $('code').textContent = '（无名姓）';
+      fullDays = [{label:'禁词·终局', text:'册子收下了这贪念，却只让你比谁都更清楚，自己曾多么不知足。'}];
+      $('hint').style.display='none';
+    } else if(r.pool === 'fallback'){
+      $('cardId').textContent = (r.card&&r.card.id)||'看破薄契' + (r.variantKey!=='z'?(' · 燃'+r.variantKey+'符'):'');
+      $('code').textContent = r.code || '暂无';
+      fullDays = r.card ? renderStory(r.card, lib) : [];
+      $('hint').style.display='none';
+    } else {
+      $('cardId').textContent = r.card.id + ' · ' + (r.pool==='kind'?'丙申温柔批次':'主命运') + (r.variantKey!=='z'?(' · 燃'+r.variantKey+'符'):'');
+      $('code').textContent = r.code;
+      fullDays = renderStory(r.card, lib);
+      $('hint').textContent = '册边暗线：' + TRUTH_HINT;
+    }
+    renderDays();
+    $('err').textContent='';
+    show('step-card');
+  };
+
+  function renderDays(){
+    const box = $('days');
+    let html = '';
+    for(let i=0; i<fullDays.length; i++){
+      if(i < opened) html += '<div class="day"><b>'+esc(fullDays[i].label)+'</b><p>'+esc(fullDays[i].text)+'</p></div>';
+      else if(i === opened){
+        html += '<div class="day"><b>'+esc(fullDays[i].label)+'</b><p style="color:var(--ink-dim);font-style:italic;">尚未送达。'+ (i===0?'（入口已落，静待深夜）':'（距上一封已过一日）') +'</p>'+
+                '<button class="openbtn" data-open="'+i+'">拆 开 第 '+ (i+1) +' 封</button></div>';
+        break;
+      }
+    }
+    box.innerHTML = html;
+    box.querySelectorAll('[data-open]').forEach(b=>{
+      b.onclick = () => { opened = +b.dataset.open + 1; renderDays(); };
+    });
+  }
+
+  $('unlockBtn').onclick = () => {
+    const input = $('codeInput').value.trim();
+    if(!input){ $('err').textContent='请交还你的名姓。'; return; }
+    const t1 = matchTruthEntry(input, curCode);
+    if(!t1){ $('err').textContent='册子不认这笔名姓。再看看第一天它给你的那串，以及那句暗线。'; return; }
+    $('err').textContent='';
+    $('t1name').textContent = t1.name;
+    $('t1story').innerHTML = t1.story.map(d=>'<div class="day"><b>'+esc(d.label)+'</b><p>'+esc(d.text)+'</p></div>').join('');
+    show('step-truth');
+  };
+</script>
+</body>
+</html>
