@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>PLESHOSE 真相池 · v0.6 代号级联走查</title>
+<title>PLESHOSE 真相池 · v1.0 谜题（3 级 · 按 argskill）</title>
 <style>
-  /* taste-skill locks：单一强调色 = 朱砂(cinnabar)；墨黑底 / 灰白字；圆角 3px(卡片/输入)、印章全圆；主题锁定暗色。 */
+  /* taste-skill locks：单一强调色 = 朱砂(cinnabar)；墨黑底 / 灰白字；圆角 3px；主题锁定暗色。 */
   :root{
     --bg:#14110f; --panel:#1d1916; --ink:#e8e0d4; --muted:#9a8f7e;
     --cinnabar:#b5332e; --line:#332c26;
@@ -14,24 +14,22 @@
   body{margin:0;background:var(--bg);color:var(--ink);
     font-family:"Songti SC","Noto Serif SC",serif;line-height:1.7;
     -webkit-font-smoothing:antialiased;}
-  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 64px;}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 20px 64px;}
   .banner{border:1px solid var(--line);background:var(--panel);border-radius:3px;
     padding:10px 14px;color:var(--muted);font-size:13px;margin-bottom:18px;}
   .banner b{color:var(--cinnabar);}
   h1{font-size:22px;font-weight:600;letter-spacing:2px;margin:0 0 4px;}
   .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
-  .map{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:22px;}
-  .node{border:1px solid var(--line);border-radius:3px;padding:6px 10px;font-size:12px;
-    color:var(--muted);background:var(--panel);}
-  .node.on{color:var(--ink);border-color:var(--cinnabar);}
-  .node.done{color:var(--cinnabar);}
-  .arrow{color:var(--line);font-size:12px;}
-  .panel{border:1px solid var(--line);border-radius:3px;background:var(--panel);padding:20px;}
-  .ptitle{font-size:17px;letter-spacing:1px;margin:0 0 4px;}
+  .ptitle{font-size:18px;font-weight:600;letter-spacing:1px;margin:0 0 4px;}
   .pmotif{color:var(--cinnabar);font-size:13px;margin-bottom:14px;}
   .hint{border-left:3px solid var(--cinnabar);background:#211b17;padding:8px 12px;
     color:var(--muted);font-size:13px;margin:14px 0;border-radius:0 3px 3px 0;}
   .hint b{color:var(--ink);}
+  .hint.redherring{border-left-color:#6b5a4a;background:#1a1612;}
+  .hint3{background:#211b17;border-left:3px solid var(--cinnabar);border-radius:0 3px 3px 0;
+    padding:8px 12px;margin:10px 0;font-size:13px;color:var(--muted);}
+  .h3-row{display:flex;gap:10px;padding:4px 0;}
+  .h3-lv{color:var(--cinnabar);flex:0 0 52px;font-size:12px;letter-spacing:1px;}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0;}
   label{font-size:13px;color:var(--muted);}
   .inp{background:#100d0b;border:1px solid var(--line);color:var(--ink);border-radius:3px;
@@ -43,14 +41,33 @@
   .btn:active{transform:translateY(1px);}
   .btn.sm{padding:6px 12px;font-size:13px;}
   .msg{color:var(--cinnabar);font-size:13px;margin:8px 0;min-height:18px;}
-  .story details{border-top:1px solid var(--line);padding:6px 0;}
-  .story summary{cursor:pointer;color:var(--ink);font-size:14px;letter-spacing:1px;}
-  .story summary::-webkit-details-marker{color:var(--cinnabar);}
-  .story p{color:var(--muted);font-size:14px;margin:8px 0 4px;padding-left:4px;}
-  .codes{margin-top:16px;border:1px dashed var(--line);border-radius:3px;padding:12px;font-size:13px;color:var(--muted);}
-  .codes b{color:var(--cinnabar);letter-spacing:1px;}
-  .pill{display:inline-block;border:1px solid var(--line);border-radius:3px;padding:3px 9px;margin:3px 4px 0 0;font-size:12px;color:var(--ink);}
-  .pill.c{color:var(--cinnabar);border-color:var(--cinnabar);}
+
+  .tier{margin:18px 0 4px;}
+  .tier-h{color:var(--muted);font-size:12px;letter-spacing:2px;border-bottom:1px solid var(--line);
+    padding-bottom:6px;margin-bottom:8px;}
+  .tier-h .tl{color:var(--cinnabar);}
+  details.card{border:1px solid var(--line);border-radius:3px;background:var(--panel);
+    padding:10px 14px;margin:8px 0;}
+  details.card[open]{border-color:#4a3f34;}
+  details.card.mine{border-color:var(--cinnabar);}
+  details.card summary{cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  details.card summary::-webkit-details-marker{color:var(--cinnabar);}
+  .cname{font-size:15px;letter-spacing:1px;color:var(--ink);}
+  .cmotif{font-size:12px;color:var(--muted);}
+  .tag{font-size:11px;border:1px solid var(--line);border-radius:3px;padding:2px 7px;color:var(--muted);}
+  .tag.ok{color:var(--cinnabar);border-color:var(--cinnabar);}
+  .day{margin:12px 0;padding-left:4px;border-left:2px solid var(--line);}
+  .day b{color:var(--cinnabar);font-size:13px;letter-spacing:1px;}
+  .day p{color:var(--muted);font-size:14px;margin:6px 0 0;}
+
+  .mingce{border:1px solid var(--line);border-radius:3px;background:#100d0b;padding:12px 14px;margin:14px 0;}
+  .mc-title{color:var(--cinnabar);font-size:13px;letter-spacing:1px;margin-bottom:8px;}
+  .mc-row{display:flex;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px;}
+  .mc-row:last-child{border-bottom:none;}
+  .mc-card{color:var(--ink);flex:0 0 64px;}
+  .mc-frag{color:var(--muted);}
+  .mc-row.muted .mc-card,.mc-row.muted .mc-frag{color:#5b513f;}
+  .mc-note{color:var(--muted);font-size:13px;margin-top:8px;}
   @media (prefers-reduced-motion: reduce){
     *{animation:none !important;transition:none !important;}
   }
@@ -59,188 +76,166 @@
 <body>
 <div class="wrap">
   <div class="banner">
-    <b>示例原型 · 仅供设计走查</b>　本页数字（如 一四二七）均为小写中文数字占位示例，真实「从隐藏邮件提取数字」的谜题待设计后替换引擎里的 <b>LAYER_DIGIT</b> 即可。视觉与文案不对外开放。
+    <b>真相池 · 谜题 v0.9（按 chinese-horror-arg skill 重做）</b>　3 级谜题：<b>新手谜</b>（T1 卷帘格反写）→
+    <b>核心谜</b>（T1–T4 命册碎片）→ <b>考据谜</b>（T5 十七字谜，谜底＝愿文）。单人可读全 10 张卡，分支仅高亮「你的路」。
+    视觉与文案不对外开放。
   </div>
-  <h1>真相池 · 代号级联</h1>
-  <div class="sub">v0.6：T1 反写名姓入门；T2 口令 = T1 故事里三毒干支(甲午/乙未/丙戌) + day2/3 信解数字；T3 起干支取上一层故事、数字含跨玩家交换。</div>
-
-  <div class="map" id="map"></div>
-  <div class="panel" id="stage"></div>
+  <h1>真相池 · 谜题（3 级）</h1>
+  <div class="sub">v0.9：按 argskill 重做。藏头句「你翻过的每一页都是你」降级为文学回声/红鲱鱼，不再作密码门；T5 真门＝十七字谜（十卡末字＋七封附言末字），谜底＝你最初落笔的愿文原文（可验证）。每级带三级提示。</div>
+  <div id="stage"></div>
 </div>
 
-<script type="module">
-import * as T from './truth-cards.mjs';
-
-const S = {
-  ganzhi: '丙申',
-  ownCode: '丙申三一〇〇',
-  step: 'entry',
-  t1: null, t2: null, t3: null, t4: null, t5: null,
-  poison: null,
-  peerStudy: null,
-  msg: ''
-};
+<script src="truth-cards-bundle.js"></script>
+<script>
+const T = window.__truth;
+// 十张卡的阅读顺序（元谜题子答案拼合序）：T1 + T2×3 + T3×3 + T4×3
+const ACRO_ORDER = ['0000301','0000302','0000303','0000304','0000305','0000306','0000307','0000308','0000309','0000311'];
+const TIER_GROUPS = [
+  { tier:1, title:'第一层', ids:['0000301'] },
+  { tier:2, title:'第二层 · 三毒（认本命之毒）', ids:['0000302','0000303','0000304'] },
+  { tier:3, title:'第三层 · 三学（毒推学）', ids:['0000305','0000306','0000307'] },
+  { tier:4, title:'第四层 · 戒定/定慧/戒慧（须与同伴配对）', ids:['0000308','0000309','0000311'] },
+];
+const S = { ownCode:'丙申三一〇〇', wish:'', opened:false, poison:null, peerStudy:null, read:{}, step:'pool', msg:'', hintLevel:{1:0,2:0,5:0} };
 
 const $ = (id) => document.getElementById(id);
 const rev = () => T.reverseCode(S.ownCode);
-// 由各层卡 + 当前玩家状态推导应得代号
-function codeFor(card){
-  if (!card) return '';
-  if (card.tier === 2) return T.expectedPasscode(card, { poison: S.poison });
-  if (card.tier === 3) return T.expectedPasscode(card, { study: T.POISON_TO_STUDY[S.poison] });
-  return T.expectedPasscode(card, {});
+function lastChar(id){ const c=T.getTruthCard(id); const s=T.buildTruthStory(c); return s.length ? [...s[s.length-1].text].pop() : '？'; }
+function ownStudy(){ return S.poison ? T.POISON_TO_STUDY[S.poison] : null; }
+function isMine(id){
+  const c=T.getTruthCard(id);
+  if (S.poison && c.tier===2 && c.poison===S.poison) return true;
+  if (S.poison && c.tier===3 && c.name===T.POISON_TO_STUDY[S.poison]+'者') return true;
+  if (S.peerStudy && c.tier===4){ const o=ownStudy(); const r=o?T.routeTier4(o,S.peerStudy):null; if (r && r.id===id) return true; }
+  return false;
+}
+function storyInner(id){
+  const c=T.getTruthCard(id); const s=T.buildTruthStory(c);
+  return s.map(d=>`<div class="day"><b>${d.label}</b><p>${d.text}</p></div>`).join('');
 }
 
-function storyHTML(card){
-  const days = T.buildTruthStory(card);
-  return '<div class="story">' + days.map((d) =>
-    `<details><summary>${d.label}</summary><p>${d.text}</p></details>`).join('') + '</div>';
+// 命册碎片面板（元谜题）：T1–T4 十卡各埋一件物件，拼合 = 读者自己的命册
+function mingceHTML(){
+  const rows = ACRO_ORDER.map((id)=>{
+    const c=T.getTruthCard(id);
+    const frag=T.TRUTH_FRAGMENTS[id]||'？';
+    if (S.read[id]) return `<div class="mc-row"><span class="mc-card">${c.name}</span><span class="mc-frag">${frag}</span></div>`;
+    return `<div class="mc-row muted"><span class="mc-card">？</span><span class="mc-frag">（未读）</span></div>`;
+  }).join('');
+  const n = ACRO_ORDER.filter(id=>S.read[id]).length;
+  const note = n===10 ? '<b style="color:var(--cinnabar)">十样东西已齐——它们合起来，是你自己那一页命册。</b>' : ('已读 '+n+'/10，碎片随阅读逐件落入。');
+  return `<div class="mingce"><div class="mc-title">你的命册（已拼合 ${n}/10）</div>${rows}<div class="mc-note">${note}</div></div>`;
 }
 
-function mapHTML(){
-  const reached = {
-    t1: S.t1 || S.step !== 'entry',
-    t2: !!S.t2, t3: !!S.t3, t4: !!S.t4, t5: !!S.t5
-  };
-  const active = { entry:'', t1:'t1', t2:'t2', t3:'t3', t4:'t4', t5:'t5' }[S.step];
-  const node = (key, label) => {
-    const cls = 'node' + (active === key ? ' on' : (reached[key] ? ' done' : ''));
-    return `<span class="${cls}">${label}</span>`;
-  };
-  return [ node('t1','T1 誊抄人'),
-    '<span class="arrow">→ 三毒干支</span>', node('t2','T2 贪嗔痴'),
-    '<span class="arrow">→ 三学干支</span>', node('t3','T3 戒定慧'),
-    '<span class="arrow">→ 组合干支</span>', node('t4','T4 戒定/定慧/戒慧'),
-    '<span class="arrow">→</span>', node('t5','T5 合册者') ].join('');
-}
-
-function gate(hintLabel, expected, extraHTML, btnLabel, actName){
-  return `
-    <div class="hint">${hintLabel}：<b>${expected}</b></div>
-    <div class="row">
-      <label>输此代号</label>
-      <input class="inp" id="codeIn" value="${expected}" />
-      ${extraHTML || ''}
-    </div>
-    <div class="row"><button class="btn" onclick="${actName}()">${btnLabel}</button></div>
-    <div class="msg" id="msg"></div>`;
-}
-
-function render(){
-  $('map').innerHTML = mapHTML();
-  const stage = $('stage');
-  let html = '';
-  if (S.step === 'entry'){
-    html = `
-      <div class="ptitle">第一层 · 誊抄人（入口）</div>
-      <div class="pmotif">钥匙 = 你的名姓，但须反写</div>
-      ${storyHTML(T.getTruthCard('0000301'))}
-      <div class="hint">你的名姓（干支 + 四中文数字）：<b>${S.ownCode}</b><br>反写后（入口钥匙）：<b>${rev()}</b><br><span style="color:var(--muted)">反写是产品的核心动词，焊进第一个动作。</span></div>
-      <div class="row">
-        <label>反写名姓</label>
-        <input class="inp" id="ownIn" value="${rev()}" />
-      </div>
-      <div class="row"><button class="btn" onclick="actEntry()">以反写名姓开门</button></div>
-      <div class="msg" id="msg"></div>`;
-  } else if (S.step === 't1'){
-    const g = T.POISON_GANZHI;
-    html = `
-      <div class="ptitle">第一层 · 誊抄人</div>
-      <div class="pmotif">已落 T1 · 下一步须认本命之毒，取 T1 给的对应干支 + day2/3 信解数字，合成 T2 口令</div>
-      ${storyHTML(S.t1)}
-      <div class="hint">T1 day3 留给三毒的门前半干支：<b>贪→${g['贪']}　嗔→${g['嗔']}　痴→${g['痴']}</b>。<br>
-        门后半（示例 <b>一四二七</b>）= 第二天信解前二、第三天信解后二。两人若同支线，数字相同、换了无用，交换天然逼你找另一类人。</div>
-      <div class="row">
-        <label>先认你的毒（决定 T2 干支）</label>
-        <button class="btn sm" onclick="actT1('贪')">贪（${g['贪']}）</button>
-        <button class="btn sm" onclick="actT1('嗔')">嗔（${g['嗔']}）</button>
-        <button class="btn sm" onclick="actT1('痴')">痴（${g['痴']}）</button>
-      </div>
-      <div class="msg" id="msg"></div>`;
-  } else if (S.step === 't2'){
-    html = `
-      <div class="ptitle">第二层 · ${S.t2.name}</div>
-      <div class="pmotif">${S.t2.motif}　本命之毒：${S.poison} → 干支 ${T.POISON_GANZHI[S.poison]}</div>
-      ${storyHTML(S.t2)}
-      <div class="codes">本层开 T3 的口令前缀（解咒干支）：<b>${T.STUDY_GANZHI[T.POISON_TO_STUDY[S.poison]]}</b>　（由 T2 故事「解咒」预埋）</div>
-      ${gate('T2 口令（开 T3 用）= T1三毒干支 + day2/3数字', codeFor(S.t2), '', '以 T2 口令开门 → T3', 'actT2')}`;
-  } else if (S.step === 't3'){
-    const ownStudy = T.POISON_TO_STUDY[S.poison];
-    html = `
-      <div class="ptitle">第三层 · ${S.t3.name}</div>
-      <div class="pmotif">${S.t3.motif}　你持之学：${ownStudy}（毒 ${S.poison} → 学 ${ownStudy}）</div>
-      ${storyHTML(S.t3)}
-      <div class="codes">本层开 T4 的口令前缀（组合干支，须与同伴配对才定）：<b>戒定 ${T.PAIR_GANZHI['戒定']}　定慧 ${T.PAIR_GANZHI['定慧']}　戒慧 ${T.PAIR_GANZHI['戒慧']}</b></div>
-      ${gate('T3 口令（开 T4 用）= 本学干支 + 数字（含跨玩家换数）', codeFor(S.t3),
-        `<label>模拟同伴所持学</label>
-         <button class="btn sm" onclick="pickPeer('戒')">戒</button>
-         <button class="btn sm" onclick="pickPeer('定')">定</button>
-         <button class="btn sm" onclick="pickPeer('慧')">慧</button>
-         <span class="pill ${S.peerStudy?'c':''}" id="peerPill">${S.peerStudy?('同伴学：'+S.peerStudy):'未选同伴学'}</span>`,
-        '以 T3 口令开门 → T4（须配对）', 'actT3')}`;
-  } else if (S.step === 't4'){
-    const ownStudy = S.t4.name.slice(0,2).split('').filter(c=>T.STUDY_ORDER[c]!=null).join('');
-    html = `
-      <div class="ptitle">第四层 · ${S.t4.name}</div>
-      <div class="pmotif">${S.t4.motif}　落定组合：${S.t4.name}（组合干支 ${T.PAIR_GANZHI[S.t4.name]}）</div>
-      ${storyHTML(S.t4)}
-      <div class="codes">本层开 T5 的口令前缀（合册者干支）：<b>${T.T5_GANZHI}</b>　（由 T4 故事预埋）</div>
-      ${gate('T4 口令（开 T5 用）= 组合干支 + 数字（集大成·含同伴交换）', codeFor(S.t4),
-        `<label>模拟同伴 T4 代号</label><input class="inp" id="peerCode" value="${codeFor(S.t4)}" />`,
-        '以 T4 口令开门 → T5（集大成）', 'actT4')}`;
-  } else if (S.step === 't5'){
-    const codes = [
-      ['T2 口令（开 T3）', S.t2 && codeFor(S.t2)],
-      ['T3 口令（开 T4）', S.t3 && codeFor(S.t3)],
-      ['T4 口令（开 T5）', S.t4 && codeFor(S.t4)]
-    ];
-    html = `
-      <div class="ptitle">第五层 · 合册者（终）</div>
-      <div class="pmotif">${S.t5.motif}　集大成闭环</div>
-      ${storyHTML(S.t5)}
-      <div class="codes"><b>你沿路收集的全部口令（示例，均小写中文数字）：</b><br>` +
-      codes.map((c)=>`<span class="pill c">${c[0]}：${c[1]}</span>`).join('') +
-      `<br>入口反写名姓 <b>${rev()}</b>；每层干支都来自上一层故事、数字须读懂前文（或交换）才拿得到，漏一环则门不开。</div>`;
+// 三级提示（per skill checklists）：方向→步骤→答案，保护顿悟
+function hintBlock(tier){
+  const hs = T.TRUTH_HINTS[tier]||[];
+  const lvl = S.hintLevel[tier]||0;
+  let h='';
+  if (lvl>0){
+    h += '<div class="hint3">';
+    for (let i=0;i<lvl && i<hs.length;i++){
+      h += `<div class="h3-row"><span class="h3-lv">提示${i+1}</span><span>${hs[i]}</span></div>`;
+    }
+    h += '</div>';
   }
-  stage.innerHTML = html;
-  if (S.msg && $('msg')) $('msg').textContent = S.msg;
+  if (lvl < hs.length){
+    const label = lvl===0 ? ('三级提示（'+(T.TIER_LABEL[tier]||'')+'）') : '再深一层提示';
+    h += `<div class="row"><button class="btn sm" onclick="revealHint(${tier})">${label}</button></div>`;
+  }
+  return h;
 }
 
-/* 动作 */
-window.actEntry = function(){
-  const v = $('ownIn').value.trim();
-  const r = T.matchTruthEntry(v, S.ownCode);
-  if (!r){ S.msg = '反写不对。你的名姓是 ' + S.ownCode + '，反写应为 ' + rev(); render(); return; }
-  S.t1 = r; S.step = 't1'; S.msg = ''; render();
+function renderPool(){
+  let h='';
+  if (!S.opened){
+    h += `<div class="ptitle">第一层 · 誊抄人（入口 · 新手谜）</div>`;
+    h += `<div class="pmotif">${T.TIER_LABEL[1]}</div>`;
+    h += storyInner('0000301');
+    h += `<div class="hint">你的名姓（干支＋四中文数字）：<b>${S.ownCode}</b><br>反写后（入口钥匙）：<b>${rev()}</b><br><span style="color:var(--muted)">反写即灯谜「卷帘格」（谜底倒读扣合）。名姓写在你落笔的愿纸上——谜题即剧情。读毕第七日，把名姓反写输回，门才开。</span></div>`;
+    h += hintBlock(1);
+    h += `<div class="row"><label>你最初落笔的那句愿（原文，终局门钥匙）</label><input class="inp" id="wishIn" placeholder="把你许愿时写下的那一句，原样存下" style="min-width:280px"></div>`;
+    h += `<div class="row"><label>反写名姓</label><input class="inp" id="ownIn" value="${rev()}"></div>`;
+    h += `<div class="row"><button class="btn" onclick="actEntry()">以卷帘格（反写名姓）开门</button></div>`;
+    h += `<div class="msg" id="msg"></div>`;
+    return h;
+  }
+  h += `<div class="pmotif">门已开 · 真相池全 10 张卡（T1–T4）可读；分支选择仅高亮「你的路」，不锁门</div>`;
+  h += `<div class="row"><label>认本命之毒（高亮你的 T2）：</label>`;
+  ['贪','嗔','痴'].forEach(p=> h+=`<button class="btn sm" onclick="pickPoison('${p}')">${p}</button>`);
+  h += `</div>`;
+  if (S.poison){
+    const o=ownStudy();
+    h += `<div class="row"><label>模拟同伴所学（高亮你的 T4 配对）：</label>`;
+    ['戒','定','慧'].forEach(s=> h+=`<button class="btn sm" onclick="pickPeer('${s}')">${s}</button>`);
+    h += `</div>`;
+    if (S.peerStudy && S.peerStudy===o) h += `<div class="msg">同學不相配（${o} 与 ${S.peerStudy} 相同），须寻互补学者。</div>`;
+  }
+  TIER_GROUPS.forEach(g=>{
+    h += `<div class="tier"><div class="tier-h">${g.title}　<span class="tl">${T.TIER_LABEL[g.tier]||''}</span></div>`;
+    g.ids.forEach(id=>{
+      const c=T.getTruthCard(id);
+      const mine=isMine(id)?' mine':'';
+      const open=S.read[id]?' open':'';
+      const tags=(isMine(id)?'<span class="tag">你的路</span>':'')+(S.read[id]?'<span class="tag ok">已读</span>':'');
+      h += `<details class="card${mine}"${open} ontoggle="markRead('${id}')"><summary><span class="cname">${c.name}</span><span class="cmotif">${c.motif||''}</span>${tags}</summary>${storyInner(id)}</details>`;
+    });
+    h += `</div>`;
+  });
+  h += mingceHTML();
+  h += hintBlock(2);
+  const allRead = ACRO_ORDER.every(id=>S.read[id]);
+  h += `<div class="row"><button class="btn" onclick="goT5()">前往 T5 之门 ${allRead?'':'（建议先读完全部十张）'}</button></div>`;
+  return h;
+}
+function renderT5Gate(){
+  let h = `<div class="ptitle">第五层 · 合册者（终局之门 · 考据谜）</div>`;
+  h += `<div class="pmotif">${T.TIER_LABEL[5]}</div>`;
+  // 十七字谜：十卡末字 + 七封附言末字（旧藏头句「你翻过的每一页都是你」已退役为文学回声/红鲱鱼）
+  const acro = ACRO_ORDER.map(id=>lastChar(id)).join('');
+  h += `<div class="hint redherring">你一路读来，十张卡末字连成「${acro}」——初看像亡魂名册在说你。可门后揭示：那些页，从来是你自己的。若再补上七封信附言末字「${T.TIER5_RIDDLE_TAIL}」，便拼成一句整话：<b>「${T.TIER5_RIDDLE}」</b>。</div>`;
+  h += mingceHTML();
+  h += hintBlock(5);
+  h += `<div class="hint">门钥匙＝你<b>最初落笔的那句愿文</b>。这一门只认它——把许愿时写下的原文，原样输回。</div>`;
+  h += `<div class="row"><label>输回你落笔的那句愿文</label><input class="inp" id="keyIn" placeholder="把你许愿时写下的那一句原文，逐字输回" style="min-width:280px"></div>`;
+  h += `<div class="row"><button class="btn" onclick="actT5()">以愿文闭环开门</button></div>`;
+  h += `<div class="msg" id="msg"></div>`;
+  return h;
+}
+function renderT5(){
+  let h = `<div class="ptitle">第五层 · 合册者（终）</div>`;
+  h += `<div class="pmotif">${T.getTruthCard('0000310').motif||''}　集大成闭环</div>`;
+  h += storyInner('0000310');
+  h += `<div class="hint">门一直开着，可门后，还是这本册子。你，是读信的人。你低头，发现自己已经在抄了。</div>`;
+  return h;
+}
+function render(){
+  const stage=$('stage');
+  if (S.step==='t5') stage.innerHTML=renderT5();
+  else if (S.step==='t5gate') stage.innerHTML=renderT5Gate();
+  else stage.innerHTML=renderPool();
+  if (S.msg && $('msg')) $('msg').textContent=S.msg;
+}
+
+window.revealHint=function(tier){ S.hintLevel[tier]=(S.hintLevel[tier]||0)+1; render(); };
+window.actEntry=function(){
+  const wv=($('wishIn')?$('wishIn').value:'').trim();
+  if (wv) S.wish=wv;
+  const v=$('ownIn').value.trim();
+  const r=T.matchTruthEntry(v,S.ownCode);
+  if (!r){ S.msg='反写不对。你的名姓是 '+S.ownCode+'，反写应为 '+rev(); render(); return; }
+  S.opened=true; S.msg=''; render();
 };
-window.actT1 = function(p){
-  const t2 = T.routeTier2(p);
-  if (!t2){ S.msg = '须认本命之毒（贪/嗔/痴）'; render(); return; }
-  S.poison = p; S.t2 = t2; S.step = 't2'; S.msg = ''; render();
-};
-window.pickPeer = function(s){
-  S.peerStudy = s; render();
-};
-window.actT2 = function(){
-  const ok = T.checkLayerPassword($('codeIn').value.trim(), S.t2, { poison: S.poison });
-  if (!ok){ S.msg = '口令不对，应是 T2 口令：' + codeFor(S.t2); render(); return; }
-  const t3 = T.routeTier3(S.poison);
-  if (!t3){ S.msg = '毒推学失败'; render(); return; }
-  S.t3 = t3; S.step = 't3'; S.msg = ''; render();
-};
-window.actT3 = function(){
-  const ownStudy = T.POISON_TO_STUDY[S.poison];
-  const ok = T.checkLayerPassword($('codeIn').value.trim(), S.t3, { study: ownStudy });
-  if (!ok){ S.msg = '口令不对，应是 T3 口令：' + codeFor(S.t3); render(); return; }
-  if (!S.peerStudy){ S.msg = 'T4 须与互补学者配对，请先选同伴所持学'; render(); return; }
-  const t4 = T.routeTier4(ownStudy, S.peerStudy);
-  if (!t4){ S.msg = '同學不相配（'+ownStudy+' 与 '+S.peerStudy+'），须寻互补学者（戒↔定/慧，定↔戒/慧，慧↔定/戒）'; render(); return; }
-  S.t4 = t4; S.step = 't4'; S.msg = ''; render();
-};
-window.actT4 = function(){
-  const ok = T.checkLayerPassword($('codeIn').value.trim(), S.t4, {});
-  if (!ok){ S.msg = '口令不对，应是 T4 口令：' + codeFor(S.t4); render(); return; }
-  S.t5 = T.getTruthCard('0000310'); S.step = 't5'; S.msg = ''; render();
+window.pickPoison=function(p){ S.poison=p; S.peerStudy=null; render(); };
+window.pickPeer=function(s){ S.peerStudy=s; render(); };
+window.markRead=function(id){ if(!S.read[id]){ S.read[id]=true; render(); } };
+window.goT5=function(){ S.step='t5gate'; S.msg=''; render(); };
+window.actT5=function(){
+  const v=$('keyIn').value.trim();
+  // 十七字谜闭环：谜底＝自己最初落笔的愿文原文（trim 精确匹配）
+  const ok=T.checkLayerPassword(v, T.getTruthCard('0000310'), {wish:S.wish});
+  if (!ok){ S.msg='这一句，不是你落笔的那一句。再想想你许愿时写下的原文。'; render(); return; }
+  S.step='t5'; S.msg=''; render();
 };
 
 render();

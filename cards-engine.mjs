@@ -22,7 +22,7 @@ export function hashStr(s) {
 // ---------- 名册代号（与 index.html ledgerCode 一致） ----------
 const GAN = '甲乙丙丁戊己庚辛壬癸';
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
-const CN = '零壹贰叁肆伍陆柒捌玖';
+const CN = '〇一二三四五六七八九';
 export function ledgerCode(c) {
   const s = hashStr(c.id + '|code');
   const i = s % 60; // 0..59 -> 合法干支（i%10 与 i%12 同奇偶，杜绝丁寅/甲丑）

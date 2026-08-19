@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡库后台 · 208</title>
+<style>
+  :root{
+    --ink:#0d0c0f; --panel:#141217; --panel2:#18151c;
+    --line:#26222b; --tx:#c9c5bd; --dim:#7d766c; --faint:#4d4841;
+    --cin:#a03428; --cin-dk:#7c2419; --jade:#5f7a5c;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--ink);color:var(--tx);
+    font-family:Georgia,"Songti SC","SimSun",serif;letter-spacing:.03em;line-height:1.75}
+  .top{padding:22px 26px 14px;border-bottom:1px solid var(--line);
+    display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+  .top h1{font-weight:normal;font-size:1.25em;letter-spacing:.3em}
+  .top .stats{color:var(--dim);font-size:.85em}
+  .top .stats b{color:var(--tx);font-weight:normal}
+  .layout{display:flex;min-height:calc(100vh - 70px)}
+  .side{width:190px;border-right:1px solid var(--line);padding:18px 14px;flex-shrink:0}
+  .side h3{font-weight:normal;font-size:.8em;color:var(--faint);letter-spacing:.25em;margin:14px 0 8px}
+  .side button{display:block;width:100%;text-align:left;background:none;border:none;cursor:pointer;
+    color:var(--dim);font-family:inherit;font-size:.88em;padding:5px 10px;border-radius:2px;letter-spacing:.1em}
+  .side button:hover{color:var(--tx)}
+  .side button.on{color:#e8e2d8;background:rgba(160,52,40,.14);border-left:2px solid var(--cin)}
+  .side input{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--tx);
+    font-family:inherit;padding:7px 10px;border-radius:2px;font-size:.85em}
+  .main{flex:1;padding:18px 22px 80px;overflow-y:auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+  .c{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:11px 12px;cursor:pointer;
+    transition:border-color .25s, transform .25s}
+  .c:hover{border-color:#4a3f35;transform:translateY(-2px)}
+  .c .id{font-size:.7em;color:var(--faint);letter-spacing:.12em}
+  .c .nm{font-size:1.02em;margin:2px 0 4px}
+  .c .code{font-size:.78em;color:var(--cin);letter-spacing:.1em}
+  .c .dm{font-size:.72em;color:var(--dim);margin-top:3px}
+  .tag{display:inline-block;font-size:.66em;padding:1px 6px;border:1px solid;border-radius:2px;
+    letter-spacing:.1em;margin-left:6px;vertical-align:1px}
+  .tag.legend{color:#c8a45c;border-color:#6b5a33}
+  .tag.epic{color:#9d8f85;border-color:#4d453c}
+  .tag.rare{color:#8a9db0;border-color:#3d4a56}
+  .tag.kind{color:#7ea883;border-color:#3c5a41}
+  .tag.void{color:#a08bb0;border-color:#554663}
+  .detail{position:fixed;top:0;right:-620px;width:600px;height:100vh;background:var(--panel2);
+    border-left:1px solid var(--line);overflow-y:auto;padding:28px 30px 60px;
+    transition:right .4s cubic-bezier(.16,1,.3,1);z-index:30}
+  .detail.open{right:0}
+  .detail .close{position:absolute;top:14px;right:18px;background:none;border:none;color:var(--dim);
+    font-family:inherit;font-size:1em;cursor:pointer;letter-spacing:.1em}
+  .detail .close:hover{color:var(--tx)}
+  .detail h2{font-weight:normal;font-size:1.35em;letter-spacing:.2em;margin-bottom:2px}
+  .detail .sub{color:var(--dim);font-size:.85em;margin-bottom:14px}
+  .dim-table{width:100%;border-collapse:collapse;font-size:.85em;margin:12px 0}
+  .dim-table td{border:1px solid var(--line);padding:6px 10px}
+  .dim-table td:first-child{color:var(--dim);width:6.5em}
+  .rel{display:flex;gap:12px;margin:14px 0}
+  .rel a{flex:1;border:1px solid var(--line);border-radius:3px;padding:10px 12px;cursor:pointer;
+    text-decoration:none;color:var(--tx);background:var(--panel);transition:border-color .25s}
+  .rel a:hover{border-color:var(--cin-dk)}
+  .rel .k{font-size:.72em;color:var(--faint);letter-spacing:.2em;margin-bottom:3px}
+  .rel .v{font-size:.95em}
+  .rel .v small{color:var(--cin);font-size:.85em}
+  .origin{font-size:.92em;color:#a89f93;border-left:2px solid var(--cin-dk);padding:4px 0 4px 14px;margin:12px 0}
+  .day{margin:16px 0;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:3px}
+  .day .lb{font-size:.78em;color:var(--dim);letter-spacing:.25em;margin-bottom:6px}
+  .day .tx{font-size:.9em;color:#b5aca0;white-space:pre-wrap}
+  .day .tx em{color:var(--cin);font-style:normal}
+  /* ── 真相卡视图（T1-T5）── */
+  .tabs{display:flex;gap:8px;margin-left:auto}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--dim);
+    font-family:inherit;font-size:.82em;padding:6px 14px;border-radius:2px;cursor:pointer;letter-spacing:.12em;transition:all .2s}
+  .tab:hover{color:var(--tx);border-color:#4a3f35}
+  .tab.on{color:#e8e2d8;background:rgba(160,52,40,.16);border-color:var(--cin)}
+  .tier-badge{display:inline-block;font-size:.62em;padding:2px 8px;border:1px solid var(--cin-dk);
+    color:var(--cin);border-radius:2px;letter-spacing:.12em;margin-left:8px;vertical-align:1px}
+  .tier-chain{font-size:.82em;color:var(--dim);margin:8px 0;border-left:2px solid var(--cin-dk);padding:6px 0 6px 12px;line-height:1.7}
+  .tier-chain b{color:var(--cin);font-weight:normal}
+  .unlock-note{font-size:.82em;color:var(--dim);border-top:1px dashed var(--line);padding-top:10px;margin:12px 0;line-height:1.7}
+  .truth-sub{color:var(--dim);font-size:.85em;margin-bottom:6px}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>卡 库 后 台</h1>
+  <div class="stats" id="stats">载入中…</div>
+  <div class="tabs">
+    <button class="tab on" data-mode="char">人物卡 · 208</button>
+    <button class="tab" data-mode="truth">真相卡 T1-T5 · 11</button>
+  </div>
+</div>
+<div class="layout">
+  <div class="side" id="sideChar">
+    <h3>执 念 域</h3>
+    <div id="domains"></div>
+    <h3>稀 有 度</h3>
+    <div id="rarities"></div>
+    <h3>特 殊 批</h3>
+    <div id="special"></div>
+    <h3>检 索</h3>
+    <input id="q" placeholder="命格 / 编号 / 代号">
+  </div>
+  <div class="side" id="sideTruth" style="display:none">
+    <h3>层 级</h3>
+    <div id="tiers"></div>
+    <h3>检 索</h3>
+    <input id="tq" placeholder="名姓 / 编号 / 主题">
+  </div>
+  <div class="main"><div class="grid" id="grid"></div></div>
+</div>
+<div class="detail" id="detail"></div>
+
+  <script src="engine-bundle.js"></script>
+  <script src="network-hooks.js"></script>
+  <script src="truth-cards-bundle.js"></script>
+  <script>
+/* 真相卡 T1-T5 层级名（数据来自 truth-cards-bundle.js，与 truth-cards.mjs 同源） */
+const TRUTH_TNAME={1:'引子',2:'三毒',3:'三学',4:'三学两两·配对',5:'合册'};
+let MODE='char';
+const DOM_NAME={'情':'情劫','财':'财渴','权':'权欲','寿':'寿考','名':'浮名','智':'慧业','仇':'宿怨','安':'安息','由':'逍遥','缘':'羁绊','容':'容华','嗣':'子嗣','void':'看破'};
+const SENT={'渴':'渴求','惧':'忧惧','怨':'怨怼','恋':'眷恋','释':'释然'};
+const ACT={'取':'求取','避':'规避','变':'变革','报':'报复','守':'守持'};
+const TEN={'昔':'往昔','今':'当下','来':'来日'};
+const INT={'微':'微念','炽':'炽念','焚':'焚念'};
+const UP='零壹贰叁肆伍陆柒捌玖',LO='〇一二三四五六七八九';
+const low=s=>String(s).split('').map(c=>{const i=UP.indexOf(c);return i>=0?LO[i]:c;}).join('');
+
+const LIB=__story.buildLibrary();
+const codeOf=c=>low(__cards.ledgerCode(c));
+const kindOf=c=>__cards.isKind(c);
+NET.build(LIB);
+const netOf=c=>{
+  const mir=NET.mirrorOf(c),mate=NET.priceMate(c),rl=NET.relayOf(c,LIB);
+  const grp=NET.groupOf(c),frs=NET.groupMembers(c,LIB).slice(0,4);
+  return {mir,mate,rl,grp,frs};
+};
+/* 因果环位次：与 getPrevNext 同源（id 升序成环） */
+const SORTED=LIB.slice().sort((a,b)=>a.id<b.id?-1:(a.id>b.id?1:0));
+const chainIdx={};SORTED.forEach((c,i)=>chainIdx[c.id]=i);
+
+const F={domain:null,rarity:null,special:null,tier:null,q:''};
+function buildSide(){
+  if(MODE==='truth'){ buildSideTruth(); return; }
+  const mk=(host,items,fn)=>{host.innerHTML='';items.forEach(it=>{
+    const b=document.createElement('button');b.textContent=it.label;
+    b.onclick=()=>{fn(it.key);host.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderGrid();};
+    host.appendChild(b);});};
+  mk(document.getElementById('domains'),[{key:null,label:'全域'},{key:'void',label:'看破'}].concat(Object.keys(DOM_NAME).filter(k=>k!=='void').map(k=>({key:k,label:DOM_NAME[k]}))),k=>F.domain=k);
+  mk(document.getElementById('rarities'),[{key:null,label:'全部'},{key:'legend',label:'传说'},{key:'epic',label:'史诗'},{key:'rare',label:'稀有'},{key:'common',label:'普通'}],k=>F.rarity=k);
+  mk(document.getElementById('special'),[{key:null,label:'全部'},{key:'kind',label:'丙申'},{key:'seen',label:'看破'}],k=>F.special=k);
+  document.getElementById('q').oninput=e=>{F.q=e.target.value.trim();renderGrid();};
+}
+function buildSideTruth(){
+  const host=document.getElementById('tiers');
+  const tiers=[{k:null,l:'全部'},{k:1,l:'T1 · 引子 (1)'},{k:2,l:'T2 · 三毒 (3)'},{k:3,l:'T3 · 三学 (3)'},{k:4,l:'T4 · 配对 (3)'},{k:5,l:'T5 · 合册 (1)'}];
+  host.innerHTML='';
+  tiers.forEach(it=>{const b=document.createElement('button');b.textContent=it.l;
+    b.onclick=()=>{F.tier=it.k;host.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderGrid();};
+    host.appendChild(b);});
+  document.getElementById('tq').oninput=e=>{F.q=e.target.value.trim();renderGrid();};
+}
+function tagHtml(c){
+  let t='';
+  const r=c.rarity;
+  if(r==='legend')t+='<span class="tag legend">传说</span>';
+  else if(r==='epic')t+='<span class="tag epic">史诗</span>';
+  else if(r==='rare')t+='<span class="tag rare">稀有</span>';
+  if(kindOf(c))t+='<span class="tag kind">丙申</span>';
+  if(c.seenThrough||c.fallback)t+='<span class="tag void">看破</span>';
+  return t;
+}
+const EVENT_NAMES={'A':'名册主线','B':'不是他','C':'走廊第七夜','D':'借命','E':'寄符者即你','F':'第七通电话','G':'末班船','H':'镜中学会','I':'替死','J':'塌楼','K':'错手','L':'逼债','M':'顶罪'};
+function renderGrid(){
+  if(MODE==='truth'){ renderGridTruth(); return; }
+  const g=document.getElementById('grid');g.innerHTML='';
+  let n=0;
+  for(const c of LIB){
+    if(F.domain){if(F.domain==='void'?!(c.seenThrough||c.fallback):(c.domain!==F.domain||(c.seenThrough||c.fallback)))continue;}
+    if(F.rarity&&c.rarity!==F.rarity)continue;
+    if(F.special==='kind'&&!kindOf(c))continue;
+    if(F.special==='seen'&&!(c.seenThrough||c.fallback))continue;
+    if(F.q){const q=F.q;const hay=c.arche+' '+c.id+' '+codeOf(c)+' '+(DOM_NAME[c.domain]||'');
+      if(!hay.includes(q)&&!(q.match(/^\d+$/)&&c.id.includes(String(parseInt(q,10)).padStart(7,'0'))))continue;}
+    n++;
+    const d=document.createElement('div');d.className='c';
+    d.innerHTML='<div class="id">'+c.id+(chainIdx[c.id]!=null?' · 环'+(chainIdx[c.id]+1):'')+'</div>'+
+      '<div class="nm">'+(c.arche||'无面')+'</div>'+
+      '<div class="code">'+codeOf(c)+'</div>'+
+      '<div class="dm">'+(DOM_NAME[c.domain]||'看破')+' · '+(c.targetName||'')+'</div>'+tagHtml(c);
+    d.onclick=()=>openDetail(c.id);
+    g.appendChild(d);
+  }
+  document.getElementById('stats').innerHTML='共 <b>'+LIB.length+'</b> 张 · 当前显示 <b>'+n+'</b> 张 · '+
+    '传说 <b>'+LIB.filter(c=>c.rarity==='legend').length+'</b> · 史诗 <b>'+LIB.filter(c=>c.rarity==='epic').length+'</b> · 稀有 <b>'+LIB.filter(c=>c.rarity==='rare').length+'</b> · '+
+    '丙申 <b>'+LIB.filter(kindOf).length+'</b> · 看破 <b>'+LIB.filter(c=>c.seenThrough||c.fallback).length+'</b>';
+}
+function renderGridTruth(){
+  const g=document.getElementById('grid');g.innerHTML='';
+  let n=0;
+  for(const c of TRUTH_CARDS){
+    if(F.tier&&c.tier!==F.tier)continue;
+    if(F.q){const q=F.q.toLowerCase();const hay=(c.name+' '+c.id+' '+(c.motif||'')+' '+(TRUTH_TNAME[c.tier]||'')).toLowerCase();if(!hay.includes(q))continue;}
+    n++;
+    const d=document.createElement('div');d.className='c';
+    d.innerHTML='<div class="id">'+c.id+'</div>'+
+      '<div class="nm">'+c.name+'<span class="tier-badge">T'+c.tier+' · '+TRUTH_TNAME[c.tier]+'</span></div>'+
+      '<div class="dm">'+(c.motif||'')+'</div>'+
+      '<div class="dm">'+(c.rarity||'')+(c.poison?' · '+c.poison+'者之毒':'')+'</div>';
+    d.onclick=()=>openDetail(c.id);
+    g.appendChild(d);
+  }
+  document.getElementById('stats').innerHTML='真相池 <b>'+TRUTH_CARDS.length+'</b> 张 · 当前显示 <b>'+n+'</b> 张 · '+
+    'T1 <b>'+TRUTH_CARDS.filter(c=>c.tier===1).length+'</b> · T2 <b>'+TRUTH_CARDS.filter(c=>c.tier===2).length+'</b> · '+
+    'T3 <b>'+TRUTH_CARDS.filter(c=>c.tier===3).length+'</b> · T4 <b>'+TRUTH_CARDS.filter(c=>c.tier===4).length+'</b> · '+
+    'T5 <b>'+TRUTH_CARDS.filter(c=>c.tier===5).length+'</b>';
+}
+function openDetail(id){
+  if(MODE==='truth'){ truthDetail(id); return; }
+  const c=LIB.find(x=>x.id===id);if(!c)return;
+  const {prev,next}=__story.getPrevNext(c,LIB);
+  const days=__story.renderStory(c,LIB);
+  const em=t=>low(t).replace(new RegExp('('+codeOf(c)+')','g'),'<em>$1</em>');
+  const rel=(k,card)=>card?'<a onclick="openDetail(\''+card.id+'\')"><div class="k">'+k+'</div><div class="v">'+(card.arche||'')+' <small>'+codeOf(card)+'</small></div></a>':'';
+  const nt=netOf(c);
+  const isMain=!c.fallback&&!c.seenThrough;
+  const netHtml=isMain?(
+    '<div class="rel">'+
+    rel('镜像 · 他躲你所求',nt.mir)+rel('同价码 · 他谢你所失',nt.mate)+
+    rel('传物 ← 前手',nt.rl&&nt.rl.prev)+rel('传物 → 下手（'+(nt.rl?nt.rl.obj:'')+'）',nt.rl&&nt.rl.next)+
+    '</div>'+
+    '<div class="origin"><b style="color:var(--tx)">同渡组 · '+nt.grp.name+'</b>（'+nt.grp.scene+'）<br>组友：'+
+    (nt.frs.length?nt.frs.map(x=>'<a style="color:var(--cin);cursor:pointer" onclick="openDetail(\''+x.id+'\')">'+(x.arche||'')+' '+codeOf(x)+'</a>').join('　'):'（本组暂无其他成员）')+
+    '</div>'+
+    '<div class="sub" style="margin-top:4px">七轴：因果环 · 同批邮件 · 受害者簇 · 同渡组 · 镜像线 · 同价码线 · 传递物线。镜像/价码/传物为互配轴，两玩家比对邮件即可互认。</div>'
+  ):'';
+  document.getElementById('detail').innerHTML=
+    '<button class="close" onclick="closeDetail()">收起 ✕</button>'+
+    '<h2>'+(c.arche||'无面')+tagHtml(c)+'</h2>'+
+    '<div class="sub">'+c.id+' · 代号 '+codeOf(c)+(chainIdx[c.id]!=null?' · 因果环第 '+(chainIdx[c.id]+1)+' 位':'')+'</div>'+
+    '<div class="origin">'+(c.origin||'')+'。'+(c.manifest||'')+'</div>'+
+    ((c.events&&c.events.length)?'<div class="sub" style="color:#a98a4e">事件网（'+c.events.length+' 条）：'+c.events.map(k=>EVENT_NAMES[k]||k).join(' · ')+'</div>':'')+
+    '<table class="dim-table">'+
+    '<tr><td>执念域</td><td>'+(c.domainName||DOM_NAME[c.domain]||'看破')+'</td></tr>'+
+    '<tr><td>愿涉</td><td>'+(c.targetName||'')+'</td></tr>'+
+    '<tr><td>情性</td><td>'+(c.sentimentName||SENT[c.sentiment]||'')+'</td></tr>'+
+    '<tr><td>愿行</td><td>'+(c.actionName||ACT[c.action]||'')+'</td></tr>'+
+    '<tr><td>愿时</td><td>'+(c.tenseName||TEN[c.tense]||'')+'</td></tr>'+
+    '<tr><td>愿度</td><td>'+(c.intensityName||INT[c.intensity]||'')+'</td></tr>'+
+    '<tr><td>契性</td><td>'+(c.contract||'')+'</td></tr>'+
+    '<tr><td>价码</td><td>'+(c.price||'')+'</td></tr>'+
+    '<tr><td>扭曲</td><td>'+(c.twist||'')+'</td></tr>'+
+    '</table>'+
+    (c.groupEvent?'<div class="origin"><b style="color:var(--tx)">同渡情境 · '+c.groupEvent.name+'</b><br>'+c.groupEvent.scene+'。<br>'+String(c.groupEvent.tie).replace(/\{a\}/g,'那个人')+'。</div>':'')+
+    '<div class="rel">'+rel('← 上一环（他所伤）',prev)+rel('下一环（你所殃）→',next)+'</div>'+netHtml+
+    '<div class="sub" style="margin-top:4px">上一环的兑现伤及本卡第一天；本卡的代价在第七日传给下一环。同批邻号即下一环代号，正写在第四或第五日的无发件人邮件里。</div>'+
+    days.map(d=>'<div class="day"><div class="lb">'+d.label+'</div><div class="tx">'+em(d.text)+'</div></div>').join('');
+  document.getElementById('detail').classList.add('open');
+  document.getElementById('detail').scrollTop=0;
+}
+function truthDetail(id){
+  const c=TRUTH_CARDS.find(x=>x.id===id);if(!c)return;
+  const tierNext={1:'T2 三毒',2:'T3 三学',3:'T4 配对',4:'T5 合册',5:'终点收束'};
+  const next=TRUTH_CARDS.find(x=>x.id===c.nextId);
+  const chainHtml='<div class="tier-chain">层级：<b>T'+c.tier+' · '+TRUTH_TNAME[c.tier]+'</b>　'+(c.poison?'本命之毒：<b>'+c.poison+'</b>　':'')+'解锁：'+(tierNext[c.tier]||'')+(next?'　→ '+next.name:'')+'</div>';
+  const days=c.story.map(d=>'<div class="day"><div class="lb">'+d.label+'</div><div class="tx">'+d.text+'</div></div>').join('');
+  document.getElementById('detail').innerHTML=
+    '<button class="close" onclick="closeDetail()">收起 ✕</button>'+
+    '<h2>'+c.name+'<span class="tier-badge">T'+c.tier+'</span></h2>'+
+    '<div class="truth-sub">'+c.id+' · '+c.rarity+(c.motif?' · '+c.motif:'')+'</div>'+
+    chainHtml+
+    '<div class="unlock-note">'+c.unlock+'</div>'+
+    days;
+  document.getElementById('detail').classList.add('open');
+  document.getElementById('detail').scrollTop=0;
+}
+function closeDetail(){document.getElementById('detail').classList.remove('open');}
+function switchMode(m){
+  MODE=m;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.mode===m));
+  document.getElementById('sideChar').style.display = m==='char'?'block':'none';
+  document.getElementById('sideTruth').style.display = m==='truth'?'block':'none';
+  F.domain=F.rarity=F.special=F.tier=null;F.q='';
+  const q1=document.getElementById('q'),q2=document.getElementById('tq');
+  if(q1)q1.value='';if(q2)q2.value='';
+  buildSide();renderGrid();
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>switchMode(t.dataset.mode));
+buildSide();renderGrid();
+</script>
+</body>
+</html>

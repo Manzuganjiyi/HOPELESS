@@ -990,7 +990,8 @@ function buildFallbackStory(c){
   const br = (c.events && c.events.length ? c.events : assignEvents(c.id)).filter(k => k !== 'A' && SEEN_EVENTS[k]);
   const obsDays = [2, 3, 4]; // 三日 / 四日 / 五日 各旁观一桩事件
   br.slice(0, 3).forEach((k, idx) => { const di = obsDays[idx]; if (di < days.length) days[di][1] += SEEN_EVENTS[k]; });
-  return days.map((p) => ({ label: p[0], text: applyRoles(p[1], c) }));
+  const _fbCtx = { self:c, next:null, selfCode:ledgerCode(c), nextCode:'', prevName:prevGuest(c), nextName:nextGuest(c) };
+  return days.map((p) => ({ label: p[0], text: enforceCodeRule(applyRoles(p[1], c), _fbCtx) }));
 }
 // 看破卡的故事由 buildChain 在 c.fallback 分支统一用 buildFallbackStory 生成（见 buildChain），此处不再单独预建。
 
@@ -1008,6 +1009,71 @@ function nextGuest(c){ return NEXT_GUESTS[hashStr((c.id||'') + '|next') % NEXT_G
 function applyRoles(text, c){
   if (!text) return text;
   return String(text).split('{{PREV}}').join(prevGuest(c)).split('{{NEXT}}').join(nextGuest(c));
+}
+// ===================== 代号密度控制器（呼应"邮件文案代号不可过密"约束） =====================
+// 规则：① 同一天的文案里，天干地支数字代号（干支+小写中文数字）最多出现 1 个；
+//       ② 其余本该出现干支代号之处，改用名字类代号（如痴情客、断肠人等域名字号，前手/后手沿用现有客称）；
+//       ③ 同一天内，任意代号（无论干支型或名字型）出现次数不超过 1。
+// 实现：先锚定当天第一个"本卡代号"为唯一干支代号（保住 P3 代号贯穿线）；本卡其余代号换成其域名字号，
+//       邻卡（next）代号换成后手客称（若该客称当天已出现则留白去重），并清掉重复的名字类代号。
+let _codeRe = null, _allNames = null;
+function codeRe(){
+  if (_codeRe) return _codeRe;
+  const GAN = '甲乙丙丁戊己庚辛壬癸', ZHI = '子丑寅卯辰巳午未申酉戌亥';
+  const CNL = '〇一二三四五六七八九', CNU = '零壹贰叁肆伍陆柒捌玖';
+  _codeRe = new RegExp('([' + GAN + '])([' + ZHI + '])([' + CNL + CNU + ']{4})', 'g');
+  return _codeRe;
+}
+function nameCode(card){
+  const pool = ARCHETYPES[card.domain] || ARCHETYPES['安'] || ['无名客'];
+  return pool[hashStr((card.id || '') + '|nm') % pool.length];
+}
+function allNameCodes(){
+  if (_allNames) return _allNames;
+  const s = new Set();
+  Object.keys(ARCHETYPES).forEach(k => (ARCHETYPES[k] || []).forEach(x => s.add(x)));
+  PREV_GUESTS.forEach(x => s.add(x));
+  NEXT_GUESTS.forEach(x => s.add(x));
+  _allNames = s;
+  return s;
+}
+function enforceCodeRule(text, ctx){
+  if (!text) return text;
+  const re = codeRe();
+  const matches = [];
+  let m; re.lastIndex = 0;
+  while ((m = re.exec(text)) !== null) matches.push({ idx: m.index, code: m[0] });
+  const used = new Set();
+  for (const nm of allNameCodes()) if (text.indexOf(nm) >= 0) used.add(nm);
+  // 锚点：优先本卡代号；若无则取当天首个代号
+  let anchor = matches.findIndex(x => x.code === ctx.selfCode);
+  if (anchor < 0 && matches.length) anchor = 0;
+  const reps = [];
+  matches.forEach((mt, i) => {
+    if (i === anchor) return;                       // 保留唯一天干地支数字代号
+    if (mt.code === ctx.selfCode){                  // 本卡其余代号 → 其域名字号（痴情客/断肠人等）
+      const nm = nameCode(ctx.self);
+      if (used.has(nm)) reps.push({ idx: mt.idx, len: mt.code.length, str: '' });
+      else { reps.push({ idx: mt.idx, len: mt.code.length, str: nm }); used.add(nm); }
+    } else if (ctx.next && mt.code === ctx.nextCode){ // 邻卡代号 → 后手客称（已出现则留白）
+      const nm = ctx.nextName;
+      if (used.has(nm)) reps.push({ idx: mt.idx, len: mt.code.length, str: '' });
+      else { reps.push({ idx: mt.idx, len: mt.code.length, str: nm }); used.add(nm); }
+    } else {                                         // 未知代号兜底留白
+      reps.push({ idx: mt.idx, len: mt.code.length, str: '' });
+    }
+  });
+  // 去除当天重复出现的名字类代号（如 {{PREV}} 多次 → 痴情客 重复）
+  for (const nm of used){
+    let p = text.indexOf(nm);
+    if (p < 0) continue;
+    let n;
+    while ((n = text.indexOf(nm, p + nm.length)) >= 0){ reps.push({ idx: n, len: nm.length, str: '' }); p = n; }
+  }
+  reps.sort((a, b) => b.idx - a.idx);
+  let out = text;
+  for (const r of reps) out = out.slice(0, r.idx) + r.str + out.slice(r.idx + r.len);
+  return out;
 }
 // 解析愿望 → 多维语义向量（域/愿涉/情性/愿行 各自按关键词命中，可多命中取最强）
 function parseWish(wish){
@@ -1175,7 +1241,7 @@ function ledgerCode(c){
   const s = hashStr(c.id + '|code');
   const GAN = '甲乙丙丁戊己庚辛壬癸';
   const ZHI = '子丑寅卯辰巳午未申酉戌亥';
-  const CN = '零壹贰叁肆伍陆柒捌玖';
+  const CN = '〇一二三四五六七八九';
   const i = s % 60;            // 0..59 -> 合法的干支（i%10 与 i%12 必然同奇偶，杜绝丁寅/甲丑这类假组合）
   const a = GAN[i % 10];
   const b = ZHI[i % 12];
@@ -1906,6 +1972,9 @@ function buildStoryNew(c, prev, next){
       ? `名册翻到你这一页，你的代号 ${code} 就在边上。` : `这一笔落你名下，代号 ${code}，再翻不动了。`;
     return { label: lab, text: t };
   });
+  // 代号密度控制：每天至多一个天干地支数字代号，其余改名字类代号、去重
+  const _codeCtx = { self:c, next, selfCode:ledgerCode(c), nextCode: next ? ledgerCode(next) : '', prevName:prevGuest(c), nextName:nextGuest(c) };
+  days.forEach(s => { s.text = enforceCodeRule(s.text, _codeCtx); });
   return days;
 }
 
@@ -1923,6 +1992,7 @@ function buildStoryRen(c, prev, next){
     let t = thread[i](c, { code, act, price, tw, nbCode });
     if (i + 1 === mailDay) t += buildMail(c, nbCode);
     t = applyRoles(t, c);
+    t = enforceCodeRule(t, { self:c, next, selfCode:ledgerCode(c), nextCode: next ? ledgerCode(next) : '', prevName:prevGuest(c), nextName:nextGuest(c) });
     t = padDay(t, 1, c, lab); // PILOT：故意不补系统留白句，避免污染 PLESHOSE 连贯质感；正文已保证达到叙述体量
     return { label: lab, text: t };
   });
@@ -2083,8 +2153,99 @@ function buildStory(c, prev, next){
     { label:'一日后', text:applyRoles(d1, c) }, { label:'二日后', text:applyRoles(d2, c) }, { label:'三日后', text:applyRoles(d3, c) },
     { label:'四日后', text:applyRoles(d4, c) }, { label:'五日后', text:applyRoles(d5, c) }, { label:'六日后', text:applyRoles(d6, c) }, { label:'七日后', text:applyRoles(d7, c) }
   ];
+  // 代号密度控制：每天至多一个天干地支数字代号，其余改名字类代号、去重
+  const _codeCtx = { self:c, next, selfCode:ledgerCode(c), nextCode: next ? ledgerCode(next) : '', prevName:prevGuest(c), nextName:nextGuest(c) };
+  days.forEach(s => { s.text = enforceCodeRule(s.text, _codeCtx); });
   const skipPad = (rarity !== 'common') || kind; // 善意批次（丙申）也跳过保底补句，绝不让黑暗留白渗进温柔结局
   days.forEach(s => { if (!(skipPad && s.label === '七日后')) s.text = padDay(s.text, MIN[s.label] || 100, c, s.label); });
+  return days;
+}
+
+// ===================== 表层织入（五道门可玩级 · M2，2026-08-19） =====================
+// 表层 7 天邮件的暗线层，全部确定性（同愿同卡同文）：
+//   ① D1 谜面尾注（Gate 0：反写名姓；与 TRUTH_HINT 变体合并成一句，末字=句）
+//   ② 反读母题池（倒写/镜中字/反读，12 条，按卡 hash 落某一天，自然如闲笔，永不解释）
+//   ③ 附言末字池（d1..d7 末字依次 = 句这一门只认它 → Gate 4 谜面后半，见 TIER5_RIDDLE_TAIL）
+//   ④ d2 缺笔字（Gate 1：贪=今+贝/嗔=真+口/痴=知+疒，卡 hash 定毒）
+//   ⑤ d4/d5 当铺暗记字（P03：d4 两字 + d5 两字，经码表 由中人 工大 王主井圭口 → 残页数）
+const SURFACE_D1_PS = [
+  '钱要认主，字要认人。回信的人，先报名姓；得的顺序，便是报的倒序。这些字你只当是闲笔，读着读着，自会认出这一句',
+  '名姓不只是记号。册子认它，正如它认你，有些门，只朝报上名姓的人开。回信的人，先报名姓；得的顺序，便是报的倒序。往后的信里，会有人替你，念到这一句',
+  '你落笔时得的那个名姓，从来不止是个记号。回信的人，先报名姓；得的顺序，便是报的倒序。别急着问为什么，先记着这一句',
+  '字有字的姓，笔有笔的名。回信的人，先报名姓；得的顺序，便是报的倒序。你若记不住，就把这封信折好放在枕下，夜夜念一句',
+  '开门的人从不问名，只认名姓背面的那半行字。回信的人，先报名姓；得的顺序，便是报的倒序。读到这里，你先记着这一句'
+];
+const SURFACE_PS = {
+  1: [ '往后每一天，都有一封信落在门边。别嫌它碎，也别怕它旧，你要的东西，往往就藏在这',
+       '夜里风大，信纸压着一块旧镇纸。镇纸是祖上传下来的，传到你手里，还是这' ],
+  2: [ '灯下写字，笔画要一笔一笔来。你从前太急，急到忘了：字是一笔一笔拼的，事是一点一点成的，不急在这一',
+       '你数过檐下的雨，一滴一滴，没有两滴一样。日子也一样，一格一格往前，没有重复的一' ],
+  3: [ '第四天，门要自己开了。开门的不是风，也不是你，是早就写好的那一笔。你只管站进去，别回头看这门',
+       '你在门口站了很久，没敢推。后来你懂了：这门不开不是锁着，是等你先抬起手。抬起手，才算见过这门' ],
+  4: [ '第五天，你清点了一遍：攥在手里的，不多，也不少。够用的才叫你的，够不到的从来不算你的，只剩掌心里这只',
+       '你总想多留几样，到头来留住的，不过那几样。灯亮着，茶还温，日子照旧，你能拿住的，只有这只' ],
+  5: [ '第六天，有人在纸上写下你的名字，又描了又描。你认得那笔迹，却不敢认。到后来你只剩一句：认吧，认了，才走得下去。灯不认路，人也得认',
+       '你把那行字翻来覆去读了三遍，字是旧字，人是旧人，可你认不出自己写过。后来你想明白了：不是字变了，是你一直不肯认' ],
+  6: [ '第七天，信停了，像一口气松到尽头。窗外的影子又来过一趟，你没起身，它也就走了。门没有关，夜还很长，值得记的，先记着它',
+       '你把先前几封信按日子排好，页边停着些没留神的话。那些话是留给这一趟的你自己的。夜深了，灯还亮着，那盏灯从第一天起就照着你，你今日才算看见它' ]
+};
+const SURFACE_MOTIF = [
+  '你新买的日历，日期是倒着印的。你随手撕了一页，撕下来才看清，那页上的数字，从后往前才对。',
+  '镜子里的字，横竖都是反的。你对着看了很久，忽然想不起来，自己名字里的那个字，该往哪边撇。',
+  '街角那块旧招牌，是从里往外写的。你从前路过从不细看，这一回，倒着念才认得全。',
+  '有人在窗玻璃上呵了一口气，画了个字，又从右往左描了一遍。',
+  '你写便条时把字写反了，撕了重写，还是反的。你盯着那行反字，第一次觉得自己的名字陌生。',
+  '信里夹着一张纸条，上面的字迹倒着排，像镜子里照出来的。你翻过来，才看见自己的名字。',
+  '誊抄人抄的书，页码都反着排。你读的时候没觉得，合上书才想起，自己是从最后一页读起的。',
+  '你回信时把落款写倒了，又描了一遍。描完发现，倒着写的那一行，比正的更像你。',
+  '旧照片背面有一行字，是倒着写的。你凑近看，那行字是你的名字。',
+  '黄昏里，你看见自己的影子比你先走一步。你停下来，影子也停下来；你倒退着走，影子反倒正过来了。',
+  '你数着门牌号回家，数到最后才发觉，号牌是倒着钉的。你一直住在反着的那一栋。',
+  '夜里你默写自己的名字，写完低头一看，最后一个字，写在了第一个字前头。'
+];
+// Gate 1 拆字格缺笔字：错字前一句含正体对照（贪念/嗔怪/痴迷 → 今念/真怪/知迷）
+const SURFACE_GATE1 = {
+  '贪': '你记得谁家欠过你什么，记得比谁都清；那点贪念压在心里，像一块化不掉的糖。夜里风一紧，他心里的今念又起来了。',
+  '嗔': '他年轻时也是劝过的，劝不住，就只剩嗔怪。可这样的事，他这样真怪过的人，倒有几个。',
+  '痴': '旁人劝他放下，他痴迷了几十年，听不进去半句。他知迷了几十年，谁劝也不听。'
+};
+// 当铺码表：由中人 工大 王主井圭口 → 一至九〇（index=数字）
+const SURFACE_PAWN = ['口','由','中','人','工','大','王','主','井','圭'];
+const SURFACE_PAWN_D4 = [
+  '物业贴在门上的停水通知，边角被人撕走一半，剩下的字里，有个「{x}」字的墨特别重。',
+  '旧海报的折痕处，那行小字里嵌着一个「{x}」字，像多写进去的。',
+  '抽屉底翻出半张当票，纸角焦过，只剩一行字里还立着一个「{x}」。'
+];
+const SURFACE_PAWN_D5 = [
+  '旧发票的金额栏被涂过，涂痕底下浮出一个「{x}」字。',
+  '户口本夹层里掉出一张便条，上面只有一个「{x}」字，笔迹是你的。',
+  '镜子背后用灰写着一个「{x}」字，擦不掉。'
+];
+// 卡 hash 定毒（Gate 1）：贪/嗔/痴 三套缺笔字按卡确定性分发，d2 信里的缺笔字即该玩家本命之毒。
+export function poisonOfCard(c){ return ['贪','嗔','痴'][hashStr(c.id + '|gate1') % 3]; }
+// 残页数（P03）：4 位小写中文数字，由 d4/d5 暗记字经码表换得（d4 前两位 / d5 后两位）。
+export function pawnDigits(c){
+  const n = hashStr(c.id + '|pawn') % 10000;
+  const CN = ['〇','一','二','三','四','五','六','七','八','九'];
+  return String(n).padStart(4, '0').split('').map(ch => CN[Number(ch)]).join('');
+}
+// 表层织入钩子：buildChain / renderStory 各挂一次（前端与 Worker 共用同一份）。
+function weaveSurface(c, days){
+  if (!Array.isArray(days) || !days.length) return days;
+  days[0].text += '　附言：' + SURFACE_D1_PS[hashStr(c.id + '|d1ps') % SURFACE_D1_PS.length];
+  // 反读母题：确定性落 d2..d7 某一天（附言之前，自然如闲笔）
+  const mi = 1 + (hashStr(c.id + '|motif') % 6);
+  days[mi].text += SURFACE_MOTIF[hashStr(c.id + '|m' + mi) % SURFACE_MOTIF.length];
+  // Gate 1 缺笔字（d2 正文末段）
+  days[1].text += SURFACE_GATE1[poisonOfCard(c)];
+  // P03 暗记字：d4 两字 + d5 两字（残页数前后各两位）
+  const pd = pawnDigits(c);
+  const dg = pd.split('').map(ch => SURFACE_PAWN['〇一二三四五六七八九'.indexOf(ch)]);
+  const pick = (pool, key, ch) => pool[hashStr(c.id + '|' + key) % pool.length].replace('{x}', ch);
+  days[3].text += pick(SURFACE_PAWN_D4, 'p4a', dg[0]) + pick(SURFACE_PAWN_D4, 'p4b', dg[1]);
+  days[4].text += pick(SURFACE_PAWN_D5, 'p5a', dg[2]) + pick(SURFACE_PAWN_D5, 'p5b', dg[3]);
+  // 附言末字池：d2..d7 依次收 这/一/门/只/认/它
+  for (let i = 1; i <= 6; i++) days[i].text += '　附言：' + SURFACE_PS[i][hashStr(c.id + '|ps' + i) % SURFACE_PS[i].length];
   return days;
 }
 
@@ -2097,8 +2258,9 @@ function buildChain(lib){
     const next = sorted[(pos + 1) % N];
     c.prevId = prev.id; c.nextId = next.id;
     const stages = c.fallback ? buildFallbackStory(c) : buildStory(c, prev, next);
-    c.storyStages = stages;
-    c.story = stages.map(s => `【${s.label}】${s.text}`).join('\n\n');
+    const weaved = weaveSurface(c, stages);
+    c.storyStages = weaved;
+    c.story = weaved.map(s => `【${s.label}】${s.text}`).join('\n\n');
   });
 }
 
@@ -2138,7 +2300,7 @@ export function getPrevNext(card, lib){
 }
 export function renderStory(card, lib){
   const { prev, next } = getPrevNext(card, lib);
-  return buildStory(card, prev, next);
+  return weaveSurface(card, buildStory(card, prev, next));
 }
 export {
   buildCardLibrary, buildChain, buildStory, buildFallbackStory, buildStoryNew, buildStoryRen,
