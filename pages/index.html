@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>深夜来信 · HOPELESS 体验登记</title>
+<style>
+  :root{ --bg:#0a0908; --panel:#14110f; --line:#332c26; --text:#e8e0d4; --dim:#9a8f7e; --cinnabar:#c0392b; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--text); font-family:'Songti SC','Noto Serif SC',serif; }
+  .wrap{ max-width:600px; margin:0 auto; padding:40px 18px 60px; }
+  .banner{ text-align:center; letter-spacing:6px; color:var(--dim); font-size:13px; margin-bottom:8px; }
+  .rule{ border:none; border-top:1px solid var(--line); margin:26px 0; }
+  .letter{ background:var(--panel); border:1px solid var(--line); padding:22px 24px; line-height:2.1; font-size:16px; letter-spacing:.5px; }
+  .letter p{ margin:12px 0; }
+  .dim{ color:var(--dim); font-size:13px; }
+  .cin{ color:#d9c9a3; letter-spacing:.25em; }
+  .center{ text-align:center; }
+  .card{ background:var(--panel); border:1px solid var(--line); padding:20px 22px; margin-top:22px; }
+  .card h2{ font-size:15px; letter-spacing:4px; margin:0 0 14px; color:var(--text); }
+  label{ display:block; color:var(--dim); font-size:13px; letter-spacing:3px; margin-bottom:8px; }
+  input{ width:100%; padding:12px 14px; background:#0d0b0a; border:1px solid var(--line); color:var(--text);
+         font-family:'Songti SC','Noto Serif SC',serif; font-size:16px; letter-spacing:2px; outline:none; }
+  input::placeholder{ color:rgba(154,143,126,.5); }
+  button{ margin-top:14px; width:100%; padding:13px; background:transparent; border:1px solid var(--cinnabar);
+          color:var(--text); letter-spacing:6px; font-size:15px; cursor:pointer; font-family:'Songti SC','Noto Serif SC',serif; }
+  button:hover{ background:rgba(192,57,43,.12); }
+  .msg{ margin-top:14px; font-size:14px; line-height:1.9; color:var(--dim); }
+  .msg.ok{ color:#d9c9a3; }
+  .msg.err{ color:#c0392b; }
+  .faint{ color:var(--dim); font-size:12px; letter-spacing:2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner">深 夜 来 信</div>
+  <div class="letter">
+    <p>见字如面。</p>
+    <p>不知道这封信是怎么到你手里的。既然到了，就算个照面。随信附黄纸一页，朱砂三道。心里有愿的，点它；没有的，把这信退订了也无妨。</p>
+    <p class="dim">用法四条：愿在心里默念即可，不必写于符面；三符可许一愿，亦可分许三愿；轻触符纸，引火自燃，灰尽契成；你有权点燃零至三张，点得越多，愿力越盛，现世越黯。</p>
+    <p class="dim">三件事须先说清。其一，心愿必以最悖离你本意的方式兑现：你得到所求，也得到所求带来的、你最不愿面对的那一面。其二，操控时间之愿（回到过去、让时间倒流、暂停此刻），天地所禁，强许者符火反噬。其三，寄件人及一切经手此信者，对契成之后的一切后果概不负责。你，是唯一且不可推卸的立契人。</p>
+    <p>天凉了，早些睡。</p>
+  </div>
+
+  <div class="card">
+    <h2>留下一个可以收到信的地址</h2>
+    <label>邮箱</label>
+    <input id="mail" type="email" placeholder="哪封信，送到哪里" autocomplete="email">
+    <button id="regBtn" onclick="register()">点 下 去，把信接住</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <hr class="rule">
+  <p class="faint center">登记后，明夜凌晨三点会有一封没有署名的信。点信里「拆开黄纸」，确认收信，才进得了燃烧页。</p>
+</div>
+
+<script>
+/* 部署时改成你的 Worker 地址（wrangler deploy 输出的路由，如
+   https://pleshose-worker.你的Cloudflare子域.workers.dev ） */
+const API_BASE = 'https://pleshose-worker.YOUR_SUBDOMAIN.workers.dev';
+const $ = id => document.getElementById(id);
+
+async function register(){
+  const mail = $('mail').value.trim();
+  const msg = $('msg');
+  msg.className='msg'; msg.textContent='';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ msg.className='msg err'; msg.textContent='这不像一个能收信的地址。'; return; }
+  $('regBtn').disabled = true;
+  try{
+    const r = await fetch(API_BASE + '/api/register', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email:mail})
+    });
+    const j = await r.json();
+    if(j.ok){
+      msg.className='msg ok';
+      msg.innerHTML = '登记成功。明夜凌晨三点，你会收到一封来信。<br>点信里「拆开黄纸」，到燃烧页许愿。';
+    }else{
+      msg.className='msg err';
+      msg.textContent = (j.err==='重复登记') ? '这个地址，已经接过信了。请去邮箱找那封没有署名的信。' : j.err;
+    }
+  }catch(e){
+    msg.className='msg err'; msg.textContent='信没送到：'+e.message+'。若已部署 Worker，请检查本页顶部 API_BASE 地址。';
+  }finally{
+    $('regBtn').disabled = false;
+  }
+}
+</script>
+</body>
+</html>

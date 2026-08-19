@@ -80,7 +80,8 @@
 | E9 | **v3 深水（2026-08-17，隔离实验成品）**：`v3/` 目录完全隔离（独立存档键、引擎经../引用、不改任何既有文件）。文案整体升级层 `upgrade-layer.js`：每日张力弧（d1冷开场+种子埋设→d2身体过账→d3鬼灾人祸双读→d4事件勾连+种子回避→d5按扭曲类型十族反转（回收种子）→d6人祸深水→d7终刺），全部确定性；内置逐封「原文/深水」对照开关；温柔批与看破不升级；与ARG三钩子、网络层钩子实测共存 | ✅ 全链路+温柔纯净性验证通过 |
 | E10 | **v3 井底（里层核心「底」：一魂之环）**：T5 后新增井底四层（环归·笔锋·符物·点名册），三重自证全部用玩家当周真实材料当庭计算（环上第208格=你的代号）；句钥重读为点名册；双终局（接笔=真实循环，收执旧墨印记+第N次计数／划名=环缺一格的"先例"，哀而不伤）；互亮水痕、句钥"不敢连"、T1笔锋、传物"终于到我了"、v3终刺"同一封信"全部回收为井底伏笔 | ✅ 全链浏览器验证（修复两处实现bug：render取函数后this丢失→G.ringPos；deep漏切stage） |
 | E11 | **M3 五道门真谜落位（2026-08-19）**：①TIER5_KEY 退役为文学回声（`truth-cards.mjs` 仅留向后兼容别名）②d7 信封背面小字退役，Gate-0 谜面收进 D1 信尾附言 ③P-01 收 D1 ④P-03 改 d4/d5 残页序数（`__story.pawnDigits`，engine-bundle 可用）⑤P-06 改 17 字谜面（十卡末字＋七封附言末字池 `句这一门只认它`），谜底＝自己愿文原文 ⑥P-07 洇字「落、认」。已镜像 v3 `plethose-v3.html` 与 `plethose-arg-demo-v2.html`（引入 truth-cards-bundle.js，TRUTH 单源优先）；`truth-pool-demo.html` T5 改传 `ctx.wish`（修复 M1 契约断裂）；`真相卡后台.html` T5 图例退役旧 acrostic；井底终局/拆解表同步改写。208 卡附言末字池与 pawnDigits 嵌入经 node 全量验证 | ✅ 语法全过＋末字池/pawnDigits 全量绿 |
-| E2 | 真实后端：邮件滴灌 + 跨玩家半页/末字交换通道 | 📋 |
+| E2 | 真实后端：邮件滴灌 + 跨玩家半页/末字交换通道 | ✅ 代码全链绿（17/17，待部署） |
+| E12 | **可部署化（2026-08-19）**：`worker/wrangler.toml`（D1/KV/Cron/vars）+ `worker/.dev.vars.example`（163 SMTP 密钥文档）+ `pages/index.html` 登记页 + `pages/burn.html` 燃烧页（收执含名姓代号）；邮件链路修复——退订链接带 `u=<token>`、域名改由 env.PAGES_URL 注入（弃 globalThis 硬编码）、`/api/wish` 返回 `code`（ledgerCode 小写归一与前端同源）。test-pipeline 新增验收 2b/4b | ✅ 17/17 全绿；待 Phase 0 凭据 → Phase 4 部署（API_BASE 两页各改一处） |
 | E3 | TRUTH_HINT 变体池注入 story-engine（208 卡 d1，dom 变体） | 📋（等 C1 全量） |
 | E4 | HOPELESS→PLESHOSE 字符串替换（用户定「不着急」） | 📋 |
 

@@ -1,8 +1,12 @@
 // test-pipeline.mjs — PRD §10 验收标准 10 条逐条测试
 import worker from './worker.js';
 import { buildLibrary, renderStory } from '../story-engine.mjs';
-import { matchWish } from '../cards-engine.mjs';
+import { matchWish, ledgerCode } from '../cards-engine.mjs';
 import { TRUTH_HINT } from '../truth-cards.mjs';
+
+/* 大写中文数字→小写（与 worker.js 的 low 同源：R9 零分叉） */
+const UP='零壹贰叁肆伍陆柒捌玖',LO='〇一二三四五六七八九';
+const low=s=>String(s||'').split('').map(c=>{const i=UP.indexOf(c);return i>=0?LO[i]:c;}).join('');
 
 function memDB(){
   const t = { users:{}, outbox:[], truth:{} };
@@ -58,11 +62,17 @@ log.push('验收3b 未确认者0封='+(unconfirmed.length===0));
 /* ── 验收2：满24h恰好收到1封入口邮件 ── */
 const entry=env.DB.dump().outbox.filter(x=>x.to==='p@test.com'&&x.stage==='entry');
 log.push('验收2 入口邮件1封='+(entry.length===1));
+const f0=env.DB.dump().outbox.find(x=>x.stage==='entry');
+log.push('验收2b 入口邮件退订链接带token='+(f0&&f0.text.includes('u='+token)));
 
 /* ── 验收4：许愿+点燃后正确绑定 ── */
 let rw=await (await worker.fetch(POST('/api/wish',{token,wish:'我想要很多钱',burnCount:2}),env)).json();
 const u4=Object.values(env.DB.dump().users).find(u=>u.email==='p@test.com');
 log.push('验收4 绑定wish='+(u4.wish==='我想要很多钱')+' burn='+(u4.burn_count===2)+' wish_at非空='+(!!u4.wish_at));
+const lib=buildLibrary();
+const card4=matchWish(u4.wish,lib,u4.burn_count).card;
+const code4=rw.code;
+log.push('验收4b 收执代号返回且与前端同源='+(rw.ok&&!!code4&&code4===low(ledgerCode(card4))));
 
 /* ── 验收10：同一邮箱一生仅一次 ── */
 let r10=await worker.fetch(POST('/api/wish',{token,wish:'再富一点',burnCount:1}),env);
@@ -76,11 +86,8 @@ const stages=[...new Set(fate.map(x=>x.stage))];
 log.push('验收5b 阶段完整='+stages.sort().join(','));
 
 /* 验收5c：DayN与卡DayN一致（d5正文=renderStory[4]） */
-const lib=buildLibrary();
 const card=lib.find(c=>c.id===u4.card_id);
 const days=renderStory(card,lib);
-const UP='零壹贰叁肆伍陆柒捌玖',LO='〇一二三四五六七八九';
-const low=s=>String(s).split('').map(c=>{const i=UP.indexOf(c);return i>=0?LO[i]:c;}).join('');
 const f5=fate.find(x=>x.stage==='fate5');
 log.push('验收5c Day5正文=引擎原文='+(f5&&f5.text.includes(low(days[4].text).slice(0,120))));
 const f1=fate.find(x=>x.stage==='fate1');
@@ -101,10 +108,10 @@ log.push('验收9 禁词拒绝='+(r9.status===404||r9.status===422||r9.status===
 /* ── 验收11：跨玩家配对（互补学）── */
 const reg=async(em)=>{ clock+=61000; await (await worker.fetch(POST('/api/register',{email:em}),env)).json(); return env.DB.dump().users[em].token; };
 const ta=await reg('a@pair.com'), tb=await reg('b@pair.com');
-await worker.fetch(POST('/api/truth/checkin',{token:ta,study:'戒',halfPage:'甲',giftTwo:'你翻'}),env);
-await worker.fetch(POST('/api/truth/checkin',{token:tb,study:'定',halfPage:'乙',giftTwo:'过的'}),env);
+await worker.fetch(POST('/api/truth/checkin',{token:ta,study:'戒',halfPage:'甲',giftTwo:'你来'}),env);
+await worker.fetch(POST('/api/truth/checkin',{token:tb,study:'定',halfPage:'乙',giftTwo:'时落'}),env);
 const pa=await (await worker.fetch(POST('/api/truth/pair',{token:ta}),env)).json();
-log.push('验收11 互补配对='+(pa.paired===true&&pa.solo===false&&pa.peer.study==='定'&&pa.peer.halfPage==='乙'&&pa.peer.giftTwo==='过的'));
+log.push('验收11 互补配对='+(pa.paired===true&&pa.solo===false&&pa.peer.study==='定'&&pa.peer.halfPage==='乙'&&pa.peer.giftTwo==='时落'));
 const pb=await (await worker.fetch(POST('/api/truth/pair',{token:tb}),env)).json();
 log.push('验收11b 同伴互见='+(pb.peer.study==='戒'&&pb.peer.halfPage==='甲'));
 

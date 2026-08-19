@@ -1,7 +1,7 @@
 // worker.js — PRD v1.1 严格实现
 // 四API + Cron 03:00 滴灌，R9 零分叉（直接 import 同一份引擎）
 import { buildLibrary, renderStory } from '../story-engine.mjs';
-import { matchWish } from '../cards-engine.mjs';
+import { matchWish, ledgerCode } from '../cards-engine.mjs';
 import { TRUTH_HINT } from '../truth-cards.mjs';
 import { buildEntryEmail, buildFateEmail } from './email-template.js';
 import { SmtpPool } from './smtp-pool.js';
@@ -77,7 +77,9 @@ export default {
         const cardId = r.card ? r.card.id : null;
         await db.run('UPDATE users SET wish=?, burn_count=?, wish_at=?, card_id=? WHERE token=?',
           [String(wish||''), b, Date.now(), cardId, token]);
-        return J({ok:true, pool:r.pool, variant:r.variantKey});
+        // 收执名姓：与前端同源的 ledgerCode + 小写归一（R9 零分叉）
+        const code = r.card ? low(ledgerCode(r.card)) : null;
+        return J({ok:true, pool:r.pool, variant:r.variantKey, code});
       }
 
       /* 退订（PRD §7 合规） */
@@ -152,8 +154,9 @@ export default {
       let sent;
       try{ sent = JSON.parse(u.sent_stages||'{}'); }catch(e){ sent = {}; }
       /* 入口邮件：registered_at + 24h 且未 confirmed 时已发过（入口邮件里带 confirm 链接）*/
+      const base = env.PAGES_URL || 'https://pleshose.pages.dev';
       if(!sent.entry && u.registered_at + DAY <= now){
-        const mail = buildEntryEmail(u.email, u.token);
+        const mail = buildEntryEmail(u.email, u.token, base);
         const r = await pool.send({to:u.email, ...mail}, 'entry');
         if(r.ok){ sent.entry = now; }                                    // R6：先发后标
         else continue;                                                    // 发不出去本轮跳过，下轮重试
@@ -170,7 +173,7 @@ export default {
         const days = renderStory(card, lib);      // ← R9 同一份引擎，人物卡原文
         const d = days[n-1];
         const hint = (n===1 && !card.fallback && !card.seenThrough) ? TRUTH_HINT : null;
-        const mail = buildFateEmail(n, d.label, low(d.text), u.wish, hint);
+        const mail = buildFateEmail(n, d.label, low(d.text), u.wish, hint, u.token, base);
         const r = await pool.send({to:u.email, ...mail}, key);
         if(!r.ok) break;                  // 发不出去停在这天，下轮从这天继续
         sent[key] = now;                  // R6：先发后标

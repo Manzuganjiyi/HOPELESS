@@ -1,0 +1,36 @@
+# wrangler.toml — Cloudflare Worker 部署配置（pleshose-worker）
+# 部署步骤：
+#   1) npm install -g wrangler && wrangler login
+#   2) wrangler d1 create pleshose-db            → 把 database_id 填入下方
+#   3) wrangler kv namespace create PLESHOSE_KV  → 把 id 填入下方
+#   4) wrangler secret put SMTP_USER   （163 邮箱账号名）
+#      wrangler secret put SMTP_PASS   （163 SMTP 授权码，非登录密码）
+#      多号轮询（最多 10 号）：再 put SMTP_USER_1 / SMTP_PASS_1 …（见 worker/smtp-pool.js）
+#   5) wrangler d1 execute pleshose-db --file=schema.sql
+#   6) wrangler deploy
+# 本地验证：cd worker && node test-pipeline.mjs（DRY_RUN，不外发）
+
+name = "pleshose-worker"
+main = "worker.js"
+compatibility_date = "2024-01-01"
+
+# 每日滴灌：上海 03:00 = UTC 19:00
+[triggers]
+crons = ["0 19 * * *"]
+
+# D1（SQLite 边缘库：users / truth_progress / outbox）
+[[d1_databases]]
+binding = "DB"
+database_name = "pleshose-db"
+database_id = "YOUR_DATABASE_ID"
+
+# KV（登记限频 60s/IP，见 worker.js /api/register）
+[[kv_namespaces]]
+binding = "KV"
+id = "YOUR_KV_NAMESPACE_ID"
+
+[vars]
+# Pages 前端域名：confirm 跳转、邮件内 confirm/退订链接、收执回跳都用它
+PAGES_URL = "https://pleshose.pages.dev"
+# 前端跨域调用本 Worker 的许可源（Pages 域名）
+ALLOW_ORIGIN = "https://pleshose.pages.dev"

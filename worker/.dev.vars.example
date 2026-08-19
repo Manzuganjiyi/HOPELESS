@@ -1,0 +1,14 @@
+# .dev.vars.example — 复制为 worker/.dev.vars（不入库）供 wrangler dev 本地联调。
+# 生产环境用 `wrangler secret put` 注入同名变量，勿写进本文件提交。
+
+# 163 SMTP（单号）
+SMTP_USER=pleshose
+SMTP_PASS=你的163SMTP授权码
+
+# 多号轮询（round-robin，最多 10 号，worker/smtp-pool.js 读取）
+# SMTP_USER_1=pleshose1
+# SMTP_PASS_1=授权码1
+# SMTP_USER_2=pleshose2
+# SMTP_PASS_2=授权码2
+
+# PAGES_URL / ALLOW_ORIGIN 已在 wrangler.toml [vars] 配置，无需在此重复

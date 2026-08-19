@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>黄纸三道 · 燃烧页</title>
+<style>
+  :root{ --bg:#0a0908; --panel:#14110f; --line:#332c26; --text:#e8e0d4; --dim:#9a8f7e; --cinnabar:#c0392b; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--text); font-family:'Songti SC','Noto Serif SC',serif; }
+  .wrap{ max-width:600px; margin:0 auto; padding:40px 18px 60px; }
+  .banner{ text-align:center; letter-spacing:6px; color:var(--dim); font-size:13px; }
+  .rule{ border:none; border-top:1px solid var(--line); margin:26px 0; }
+  .center{ text-align:center; }
+  .dim{ color:var(--dim); font-size:13px; }
+  .cin{ color:#d9c9a3; letter-spacing:.2em; }
+  .tal{ display:inline-block; width:72px; height:108px; margin:0 8px; background:#d9c9a3; color:#7a1f14;
+        border:1px solid #b5402f; font-family:'Songti SC',serif; font-size:22px; letter-spacing:6px;
+        writing-mode:vertical-rl; text-align:center; padding:10px 4px; cursor:pointer; user-select:none;
+        box-shadow:0 6px 14px rgba(0,0,0,.45); transition:all .25s; }
+  .tal.lit{ background:#c0392b; color:#0a0908; border-color:#8f1d14; }
+  .tal.burn{ opacity:.2; filter:blur(1px); }
+  textarea, input{ width:100%; padding:12px 14px; background:#0d0b0a; border:1px solid var(--line); color:var(--text);
+        font-family:'Songti SC','Noto Serif SC',serif; font-size:16px; letter-spacing:1px; outline:none; }
+  textarea{ resize:none; height:92px; }
+  button{ margin-top:16px; width:100%; padding:13px; background:transparent; border:1px solid var(--cinnabar);
+        color:var(--text); letter-spacing:6px; font-size:15px; cursor:pointer; font-family:'Songti SC','Noto Serif SC',serif; }
+  button:hover{ background:rgba(192,57,43,.12); }
+  button:disabled{ opacity:.4; cursor:default; }
+  .msg{ margin-top:14px; font-size:14px; line-height:1.9; color:var(--dim); }
+  .msg.err{ color:#c0392b; }
+  .card{ background:var(--panel); border:1px solid var(--line); padding:20px 22px; margin-top:22px; }
+  .receipt{ background:var(--panel); border:1px solid var(--line); padding:22px 24px; text-align:center; }
+  .receipt .code{ font-size:22px; letter-spacing:.35em; color:#d9c9a3; margin:14px 0; }
+  .seal{ display:inline-block; border:2px solid var(--cinnabar); color:var(--cinnabar); padding:6px 10px;
+        font-size:18px; letter-spacing:4px; margin-top:12px; }
+  .faint{ color:var(--dim); font-size:12px; letter-spacing:2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner">黄 纸 三 道 · 朱 砂 未 干</div>
+  <div id="stage"></div>
+</div>
+
+<script>
+/* 部署时改成你的 Worker 地址（与 pages/index.html 顶部一致） */
+const API_BASE = 'https://pleshose-worker.YOUR_SUBDOMAIN.workers.dev';
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+const q = new URLSearchParams(location.search);
+const token = q.get('u') || localStorage.getItem('pleshose_token') || '';
+const POOL_NOTE = { kind:'（柜上朱批：此愿善，从轻记。）', fallback:'（柜上朱批：契薄，另册。）' };
+const FLAME = {0:'你一张都没点。符纸原样夹回信里，愿却已经落了款。',
+               1:'烧得很慢，你看着它烧完。',2:'两张一起烧，火色比一张深。',
+               3:'三张一起烧，火光把你的影子钉在墙上，比你想的高。'};
+
+let lit = 0;
+
+function render(){
+  if(!token){ stage.innerHTML = '<div class="card"><p class="center">没有令牌，进不了这扇门。请先到 <b>登记页</b> 留下邮箱。</p>'+
+    '<div class="center"><button onclick="location.href=\'index.html\'">去登记</button></div></div>'; return; }
+  fetch(API_BASE + '/api/verify?u=' + encodeURIComponent(token))
+    .then(r=>r.json()).then(j=>{
+      if(!j.ok){
+        stage.innerHTML = '<div class="card"><p class="center">'+ (j.err||'内部错误') +'</p>'+
+          '<div class="center"><button onclick="location.href=\'index.html\'">回到登记页</button></div></div>';
+        return;
+      }
+      if(!j.confirmed){
+        stage.innerHTML = '<div class="card"><p class="center">还没有确认收信。请回邮箱，点那封没有署名信里的<b>「拆开黄纸」</b>。</p>'+
+          '<div class="center"><button onclick="location.href=\'index.html\'">回登记页</button></div></div>';
+        return;
+      }
+      if(j.wished){
+        const saved = localStorage.getItem('pleshose_receipt');
+        if(saved){ showReceipt(JSON.parse(saved)); }
+        else{ stage.innerHTML = '<div class="card"><p class="center">契已立，此生一次。你已许过愿了。往后七天，每天凌晨三点，一封信。</p>'+
+          '<p class="center faint">门一直开着。可门后，还是那本册子。</p></div>'; }
+        return;
+      }
+      stage.innerHTML =
+        '<div class="card">'+
+        '<p class="dim center">心里有愿，写在下面。点几张符，随你。</p>'+
+        '<div class="center" style="margin:18px 0 6px" id="tals">'+
+        '<span class="tal" onclick="tog(1)">敕令</span>'+
+        '<span class="tal" onclick="tog(2)">敕令</span>'+
+        '<span class="tal" onclick="tog(3)">敕令</span>'+
+        '</div>'+
+        '<textarea id="wish" placeholder="把愿写在这里。写完，点燃符纸。"></textarea>'+
+        '<button id="burnBtn" onclick="burn()">点 燃</button>'+
+        '<div class="msg" id="msg"></div></div>';
+    }).catch(e=>{
+      stage.innerHTML = '<div class="card"><p class="center">连不上信使：'+e.message+'。若已部署 Worker，请检查本页顶部 API_BASE 地址。</p></div>';
+    });
+}
+
+function tog(n){
+  if(lit===n){ lit=0; } else { lit=n; }
+  const tals = stage.querySelectorAll('.tal');
+  tals.forEach((t,i)=> t.classList.toggle('lit', i<lit));
+}
+
+function burn(){
+  const wish = $('wish').value.trim();
+  const msg = $('msg');
+  msg.className='msg';
+  if(!wish){ msg.className='msg err'; msg.textContent='先落笔，再点火。'; return; }
+  $('burnBtn').disabled = true;
+  fetch(API_BASE + '/api/wish', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ token, wish, burnCount: lit }) })
+    .then(r=>r.json()).then(j=>{
+      if(j.ok){
+        const receipt = { code: j.code, wish, burn: lit, pool: j.pool };
+        localStorage.setItem('pleshose_token', token);
+        localStorage.setItem('pleshose_receipt', JSON.stringify(receipt));
+        showReceipt(receipt);
+      }else if(j.forbidden){
+        msg.className='msg err';
+        msg.textContent='操控时间之愿，天地所禁。强许者，符火反噬。黄纸替你烧掉了。灰是凉的。';
+        $('burnBtn').disabled = false;
+      }else if(j.err==='契已立，此生一次'){
+        msg.className='msg err'; msg.textContent='契已立，此生一次。';
+        $('burnBtn').disabled = false;
+      }else{
+        msg.className='msg err'; msg.textContent=j.err||'柜上没有收下这愿。';
+        $('burnBtn').disabled = false;
+      }
+    }).catch(e=>{
+      msg.className='msg err'; msg.textContent='信使走丢了：'+e.message;
+      $('burnBtn').disabled = false;
+    });
+}
+
+function showReceipt(rec){
+  const ex = rec.wish.length>14 ? rec.wish.slice(0,14)+'…' : rec.wish;
+  const nums = ['零','一','二','三'];
+  stage.innerHTML =
+    '<div class="receipt">'+
+    '<div class="banner" style="letter-spacing:10px">收 执</div>'+
+    '<div class="dim" style="margin-top:6px">（存根联，务请收好）</div><hr class="rule">'+
+    '<p>愿文：<span class="cin">'+rec.wish+'</span></p>'+
+    '<p class="dim">符纸：已燃 '+nums[rec.burn||0]+' 张。'+(FLAME[rec.burn||0]||'')+'</p>'+
+    '<p>名姓：</p><div class="code">'+ (rec.code||'　') +'</div>'+
+    '<p class="dim">'+(POOL_NOTE[rec.pool]||'')+'</p>'+
+    '<p class="dim">此执，一生只此一张。</p>'+
+    '<span class="seal">认</span>'+
+    '<div class="dim" style="border-top:1px dashed var(--line);margin-top:18px;padding-top:12px">背面小字：本执所涉人物、地名、册目，皆属虚构。若觉不适，随时可合上册子。门一直开着。</div>'+
+    '</div>'+
+    '<div class="card"><p class="center dim">从现在起，每天凌晨三点，你会收到一封信，共七封。信里写着你许下之后的日子。</p>'+
+    '<p class="center faint">愿成真之日，愿你认得出那代价。</p></div>';
+}
+
+render();
+</script>
+</body>
+</html>
