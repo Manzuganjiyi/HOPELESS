@@ -2,7 +2,7 @@
 import worker from './worker.js';
 import { buildLibrary, renderStory } from '../story-engine.mjs';
 import { matchWish, ledgerCode } from '../cards-engine.mjs';
-import { TRUTH_HINT } from '../truth-cards.mjs';
+import { truthHintOf, TRUTH_HINT_BY_DOMAIN, TRUTH_HINT_TAIL } from '../truth-hint.mjs';
 
 /* 大写中文数字→小写（与 worker.js 的 low 同源：R9 零分叉） */
 const UP='零壹贰叁肆伍陆柒捌玖',LO='〇一二三四五六七八九';
@@ -91,7 +91,7 @@ const days=renderStory(card,lib);
 const f5=fate.find(x=>x.stage==='fate5');
 log.push('验收5c Day5正文=引擎原文='+(f5&&f5.text.includes(low(days[4].text).slice(0,120))));
 const f1=fate.find(x=>x.stage==='fate1');
-log.push('验收5d Day1尾含TRUTH_HINT='+(f1&&f1.text.includes(TRUTH_HINT)));
+log.push('验收5d Day1尾含域变TRUTH_HINT='+(f1&&f1.text.includes(truthHintOf(card))&&!!TRUTH_HINT_BY_DOMAIN[card.domain]&&f1.text.includes(TRUTH_HINT_TAIL)));
 
 /* ── 验收6：重复触发不重复发信（幂等） ── */
 const before=env.DB.dump().outbox.length;

@@ -14,7 +14,7 @@
 
 **PLESHOSE**（内部代号 **HOPELESS**）是一款基于真实邮箱的中式恐怖 ARG。用户登记邮箱 → 次日深夜来信 → 点「燃烧页」许愿 → 此后连续 7 天凌晨 3:00 收到一封命运来信；信由 **208 张人物卡引擎确定性生成**，每张卡含七层编织的完整恐怖叙事。好奇者信中藏微弱暗示，回信解锁 **11 张真相卡（T1→T5）+ 7 道谜题**的隐藏层。
 
-**当前状态（2026-08-19）**：引擎 + 管线 + Demo + 卡库后台 + 关系网络全链就绪。**E2 真实后端已交付**：`worker/` 四 API + 03:00 定时滴灌 + E2b 跨玩家配对通道（checkin/pair/peer，互补「学」匹配、冷启动 solo 回退），`test-pipeline.mjs` 17/17 全绿（DRY_RUN 可本地验，无需 Cloudflare/SMTP 凭据）。**E12 可部署化已入库**：`worker/wrangler.toml`（D1/KV/Cron/vars）、`.dev.vars.example`（密钥文档）、`pages/index.html`（登记）+ `pages/burn.html`（燃烧+收执）；邮件链路修复——退订链接携带 token、域名由 env.PAGES_URL 注入、`/api/wish` 返回收执名姓（ledgerCode 与前端同源）。**E5a 代号小写已修**（index.html + cards-engine.mjs）。待办：E3 TRUTH_HINT 全量注入引擎、Phase 0 账号注册与 Phase 4 实际部署联调（真实 SMTP 凭据待用户提供）。
+**当前状态（2026-08-19）**：引擎 + 管线 + Demo + 卡库后台 + 关系网络全链就绪。**E2 真实后端已交付**：`worker/` 四 API + 03:00 定时滴灌 + E2b 跨玩家配对通道（checkin/pair/peer，互补「学」匹配、冷启动 solo 回退），`test-pipeline.mjs` 18/18 全绿（DRY_RUN 可本地验，无需 Cloudflare/SMTP 凭据）。**E12 可部署化已入库**：`worker/wrangler.toml`（D1/KV/Cron/vars）、`.dev.vars.example`（密钥文档）、`pages/index.html`（登记）+ `pages/burn.html`（燃烧+收执）；邮件链路修复——退订链接携带 token、域名由 env.PAGES_URL 注入、`/api/wish` 返回收执名姓（ledgerCode 与前端同源）。**E3＋C1 全量已完成**：Day1 暗线按 12 执念域出变体，单源 `truth-hint.mjs` 接入 worker。**Phase 5 已交付**：README 重写为完整部署/运维文档。**E5a 代号小写已修**（index.html + cards-engine.mjs）。待办：仅剩 Phase 0 账号注册与 Phase 4 实际部署联调（真实 SMTP 凭据待用户提供）；E4 全量改名维持「不着急」。
 
 **技能体检结论**：与 chinese-horror-arg 技能高度同源；「谜题即剧情 / 熟悉+异常 / dread 优于 shock」三项已超基准；欠账在 TINAG 一致性（表层入口页公开玄学）、运营/质检落地（内容预警、冷读测试）、代号大小写硬冲突（E5a）。
 
@@ -377,8 +377,8 @@ cd worker && node test-pipeline.mjs    # 全链验收（DRY_RUN，不外发）
 | Phase 2 | ✅ 完成 | Cron调度 + SMTP池 + 邮件模板（入口+7命运） |
 | Phase 3 | ✅ 代码完成 | pages/ 登记+燃烧页已交付并接四API（API_BASE 单点可配）；待 Phase 4 实际部署 |
 | Phase 4 | 📋 待做 | Cloudflare部署，端到端联调（需 Phase 0 凭据） |
-| Phase 5 | 📋 待做 | README部署文档 + 风险监控 |
-| Phase 6 | ✅ 本轮 | 跨玩家交换通道（E2b）已交付 worker 端点 + 测试；TRUTH_HINT全量注入（E3）待做 |
+| Phase 5 | ✅ 完成 | README 重写：部署步骤 + 上线自检 + 运维风险监控 |
+| Phase 6 | ✅ 本轮 | 跨玩家交换通道（E2b）已交付 worker 端点 + 测试；TRUTH_HINT 域变体注入（E3）✅ 单源 truth-hint.mjs |
 | Phase 7 | 📋 远期 | HOPELESS→PLESHOSE全量替换（E4） |
 
 ---

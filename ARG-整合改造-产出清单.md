@@ -47,7 +47,7 @@
 
 | 编号 | 交付物 | 内容 | 埋设线索 | 状态 |
 |---|---|---|---|---|
-| C1 | TRUTH_HINT 变体池 | 按愿望域（财/情/名/命/仇/知）出 10 条变体，句式如闲笔，核心仍指「名姓即钥匙」 | 兔洞入口去单一化 | ✅（demo 落地 3 条，全量 10 条 ⏳） |
+| C1 | TRUTH_HINT 变体池 | 按愿望域出变体，句式如闲笔，核心仍指「名姓即钥匙」 | 兔洞入口去单一化 | ✅ 全量 12 执念域（财权名寿嗣仇由情智容缘安），单源 `truth-hint.mjs`，demo 内联同文 |
 | C2 | 童谣《抄命歌》 | 三三七句式祠堂童谣，入口信 PS 附上；「抄到七百二十行」暗扣 T1 的第七百二十页 | F-720 呼应；氛围噪音（70/30 的 70） | ✅ |
 | C3 | 伪真实文档包 | ①许愿收执（庚帖样式：愿文摘录+代号+朱砂印+背面小字免责）②当票残角（当铺暗记码表载体，C4 的谜面道具）③邮局改退批条（后期：某封信「查无此人」退回，细思极恐） | 免责机制落地（skill 伦理项）；P-03 载体 | ✅（①②随 demo，③ ⏳） |
 | C4 | 表面卡暗记补丁 | 表面卡 day4/day5 信中嵌当铺暗记字（由/中/人/工/大/王/主/井/圭/口 → 一至九〇），day4 前二位、day5 后二位——落实残页序数（pawnDigits）的真实提取谜题（作为验针支线，不动 v0.7 顺序解锁主线） | P-03 谜面 | ✅（3 张样例卡先行，208 卡全量 ⏳） |
@@ -82,7 +82,7 @@
 | E11 | **M3 五道门真谜落位（2026-08-19）**：①TIER5_KEY 退役为文学回声（`truth-cards.mjs` 仅留向后兼容别名）②d7 信封背面小字退役，Gate-0 谜面收进 D1 信尾附言 ③P-01 收 D1 ④P-03 改 d4/d5 残页序数（`__story.pawnDigits`，engine-bundle 可用）⑤P-06 改 17 字谜面（十卡末字＋七封附言末字池 `句这一门只认它`），谜底＝自己愿文原文 ⑥P-07 洇字「落、认」。已镜像 v3 `plethose-v3.html` 与 `plethose-arg-demo-v2.html`（引入 truth-cards-bundle.js，TRUTH 单源优先）；`truth-pool-demo.html` T5 改传 `ctx.wish`（修复 M1 契约断裂）；`真相卡后台.html` T5 图例退役旧 acrostic；井底终局/拆解表同步改写。208 卡附言末字池与 pawnDigits 嵌入经 node 全量验证 | ✅ 语法全过＋末字池/pawnDigits 全量绿 |
 | E2 | 真实后端：邮件滴灌 + 跨玩家半页/末字交换通道 | ✅ 代码全链绿（17/17，待部署） |
 | E12 | **可部署化（2026-08-19）**：`worker/wrangler.toml`（D1/KV/Cron/vars）+ `worker/.dev.vars.example`（163 SMTP 密钥文档）+ `pages/index.html` 登记页 + `pages/burn.html` 燃烧页（收执含名姓代号）；邮件链路修复——退订链接带 `u=<token>`、域名改由 env.PAGES_URL 注入（弃 globalThis 硬编码）、`/api/wish` 返回 `code`（ledgerCode 小写归一与前端同源）。test-pipeline 新增验收 2b/4b | ✅ 17/17 全绿；待 Phase 0 凭据 → Phase 4 部署（API_BASE 两页各改一处） |
-| E3 | TRUTH_HINT 变体池注入 story-engine（208 卡 d1，dom 变体） | 📋（等 C1 全量） |
+| E3 | TRUTH_HINT 变体池注入邮件链路（Day1 尾按卡域取变体，单源 `truth-hint.mjs`；story-engine 为生成文件勿手改，故独立单源模块） | ✅（worker 已接入，验收 5d 升级为域变体断言，18/18 绿） |
 | E4 | HOPELESS→PLESHOSE 字符串替换（用户定「不着急」） | 📋 |
 
 ## 四、demo v2 范围说明

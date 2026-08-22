@@ -2,7 +2,7 @@
 // 四API + Cron 03:00 滴灌，R9 零分叉（直接 import 同一份引擎）
 import { buildLibrary, renderStory } from '../story-engine.mjs';
 import { matchWish, ledgerCode } from '../cards-engine.mjs';
-import { TRUTH_HINT } from '../truth-cards.mjs';
+import { truthHintOf } from '../truth-hint.mjs';
 import { buildEntryEmail, buildFateEmail } from './email-template.js';
 import { SmtpPool } from './smtp-pool.js';
 
@@ -172,7 +172,7 @@ export default {
         if(!card) break;
         const days = renderStory(card, lib);      // ← R9 同一份引擎，人物卡原文
         const d = days[n-1];
-        const hint = (n===1 && !card.fallback && !card.seenThrough) ? TRUTH_HINT : null;
+        const hint = (n===1 && !card.fallback && !card.seenThrough) ? truthHintOf(card) : null;
         const mail = buildFateEmail(n, d.label, low(d.text), u.wish, hint, u.token, base);
         const r = await pool.send({to:u.email, ...mail}, key);
         if(!r.ok) break;                  // 发不出去停在这天，下轮从这天继续
